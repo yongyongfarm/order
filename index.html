@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>용용팜 식자재 주문</title>
+<style>
+  :root {
+    --blue: #346aff; --blue-d: #2453d6; --red: #e52528; --green: #0a8a4a;
+    --text: #111; --text-2: #555; --text-3: #888; --line: #e5e5e5; --bg: #f4f5f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+         color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  button { font-family: inherit; cursor: pointer; }
+  input, textarea { font-family: inherit; }
+
+  /* 헤더 */
+  .top { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--line); }
+  .top-in { max-width: 1200px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 14px; }
+  .logo { font-weight: 800; font-size: 19px; letter-spacing: -.5px; white-space: nowrap; }
+  .logo b { color: var(--blue); }
+  .search { flex: 1; min-width: 0; display: flex; align-items: center; border: 2px solid var(--blue); border-radius: 4px; height: 40px; padding: 0 10px; }
+  .search input { flex: 1; border: 0; outline: 0; font-size: 15px; min-width: 0; }
+  .search svg { width: 20px; height: 20px; color: var(--blue); flex-shrink: 0; }
+  .cart-btn { position: relative; border: 0; background: none; display: flex; flex-direction: column; align-items: center;
+              font-size: 11px; color: var(--text-2); padding: 0 4px; }
+  .cart-btn svg { width: 26px; height: 26px; color: var(--text); }
+  .badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+           background: var(--red); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+  .badge:empty, .badge[data-n="0"] { display: none; }
+  .client-bar { max-width: 1200px; margin: 0 auto; padding: 0 16px 8px; font-size: 13px; color: var(--text-2); }
+  .client-bar strong { color: var(--text); }
+  .client-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .lang { display: inline-flex; border: 1px solid #d5d5d5; border-radius: 14px; overflow: hidden; flex-shrink: 0; }
+  .lang[hidden] { display: none; }
+  .lang button { border: 0; background: #fff; color: var(--text-2); font-size: 12px; font-weight: 600; padding: 3px 10px; }
+  .lang button.on { background: var(--blue); color: #fff; }
+
+  /* 카테고리 탭 */
+  .tabs { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 85px; z-index: 15; }
+  .tabs-in { max-width: 1200px; margin: 0 auto; padding: 0 12px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tabs-in::-webkit-scrollbar { display: none; }
+  .tab { border: 0; background: none; padding: 12px 10px; font-size: 14px; color: var(--text-2); white-space: nowrap;
+         border-bottom: 2px solid transparent; }
+  .tab.on { color: var(--blue); font-weight: 700; border-bottom-color: var(--blue); }
+
+  /* 목록 */
+  main { max-width: 1200px; margin: 0 auto; padding: 16px 16px 120px; }
+  .result-head { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 2px 12px; }
+  .result-head h2 { font-size: 17px; margin: 0; }
+  .result-head span { font-size: 13px; color: var(--text-3); }
+  .rh-right { display: flex; align-items: center; gap: 10px; }
+  .result-head h2, #list-count { white-space: nowrap; }
+  .result-head { align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+  .rh-right { margin-left: auto; }
+  .result-head .cutoff { font-size: 12.5px; font-weight: 700; color: var(--red); background: #fff1f1; border: 1px solid #f3c1c2;
+                         border-radius: 12px; padding: 3px 10px; white-space: nowrap; }
+  .result-head .cutoff[hidden] { display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .card { background: #fff; border-radius: 8px; padding: 12px; min-width: 0; display: flex; flex-direction: column; border: 1px solid transparent;
+          transition: border-color .15s; }
+  .card.in-cart { border-color: var(--blue); }
+  .thumb { position: relative; aspect-ratio: 1 / 1; border-radius: 6px; background: #f7f8fa; display: flex; align-items: center;
+           justify-content: center; font-size: 64px; margin-bottom: 10px; overflow: hidden; }  /* overflow: 세로로 긴 사진이 칸을 늘리지 않게 */
+  .thumb img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; background: #fff; }
+  .thumb.has-sticker, .thumb.has-detail { cursor: pointer; }
+  #detail-pop { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; padding: 16px; }
+  #detail-pop.open { display: flex; }
+  #detail-pop .box { position: relative; background: #fff; border-radius: 12px; max-width: min(560px, 100%); width: 100%; max-height: 92vh;
+                     overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #detail-pop .x { position: absolute; top: 10px; right: 10px; z-index: 2; width: 32px; height: 32px; border: 0; border-radius: 16px;
+                   background: rgba(241,243,245,.95); font-size: 18px; cursor: pointer; }
+  #detail-pop .hero { background: #f7f8fa; display: flex; align-items: center; justify-content: center; height: 220px; font-size: 96px;
+                      border-radius: 12px 12px 0 0; }
+  #detail-pop .hero img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  #detail-pop .body { padding: 16px 18px 18px; }
+  #detail-pop .brand { font-size: 12.5px; font-weight: 700; color: var(--blue); }
+  #detail-pop h3 { margin: 4px 0 2px; font-size: 18px; line-height: 1.35; }
+  #detail-pop .en { font-size: 12.5px; color: var(--text-3); font-style: italic; }
+  #detail-pop .price { margin-top: 10px; }
+  #detail-pop table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+  #detail-pop th { width: 76px; text-align: left; font-weight: 500; color: var(--text-2); padding: 7px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  #detail-pop td { padding: 7px 0; border-top: 1px solid var(--line); }
+  #detail-pop .desc { font-size: 14px; line-height: 1.65; margin: 0 0 12px; }
+  #detail-pop .binfo { font-size: 12.5px; line-height: 1.6; color: var(--text-2); background: #f7f8fa; border-radius: 8px; padding: 10px 12px; margin: 0; }
+  #detail-pop .binfo b { color: var(--text); }
+  #detail-pop .src { font-size: 11px; color: var(--text-3); margin-top: 10px; }
+  #detail-pop .act { margin-top: 14px; display: flex; }
+  #detail-pop .act button { flex: 1; height: 44px; border: 0; border-radius: 6px; background: var(--blue); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+  #detail-pop .act button.done { background: #fff; color: var(--blue); border: 1px solid var(--blue); }
+  .thumb .zoom { position: absolute; right: 6px; bottom: 6px; z-index: 1; background: rgba(0,0,0,.55); color: #fff; font-size: 11px;
+                 padding: 3px 7px; border-radius: 10px; pointer-events: none; }
+  #sticker-pop { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; padding: 20px; }
+  #sticker-pop.open { display: flex; }
+  #sticker-pop .box { position: relative; background: #fff; border-radius: 12px; padding: 12px; max-width: min(520px, 100%); width: 100%; }
+  #sticker-pop img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  #sticker-pop .ttl { font-weight: 700; font-size: 15px; margin: 2px 36px 10px 4px; }
+  #sticker-pop .x { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 16px; background: #f1f3f5;
+                    font-size: 18px; cursor: pointer; }
+  .flags { position: absolute; z-index: 1; top: 6px; left: 6px; display: flex; gap: 4px; flex-wrap: wrap; }
+  .flag { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 3px; background: #fff; border: 1px solid var(--line); }
+  .flag.mine { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .flag.pop { color: var(--red); border-color: #f3c1c2; }
+  .cbrand { font-size: 12px; font-weight: 700; color: var(--blue); line-height: 1.3; margin-bottom: 2px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .name { font-size: 14px; line-height: 1.4; min-height: 39px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+          overflow: hidden; word-break: keep-all; }
+  .spec { font-size: 12px; color: var(--text-3); margin-top: 2px; min-height: 16px; }
+  .price { margin-top: 6px; font-size: 19px; font-weight: 800; letter-spacing: -.3px; }
+  .price small { font-size: 13px; font-weight: 600; margin-left: 1px; }
+  .price-sub { font-size: 11.5px; color: var(--text-3); margin-top: 1px; }
+  .buy { margin-top: auto; padding-top: 10px; display: flex; gap: 6px; }
+  .stepper { display: flex; align-items: center; border: 1px solid #ccc; border-radius: 4px; height: 36px; flex: 1; min-width: 0; }
+  .stepper button { width: 32px; height: 100%; border: 0; background: none; font-size: 18px; color: var(--text-2); flex-shrink: 0; }
+  .stepper button:disabled { color: #ccc; cursor: default; }
+  .stepper input { width: 100%; min-width: 0; border: 0; text-align: center; font-size: 15px; font-weight: 600; outline: 0;
+                   -moz-appearance: textfield; }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .add { height: 36px; border: 1px solid var(--blue); background: #fff; color: var(--blue); border-radius: 4px; font-size: 13px;
+         font-weight: 700; padding: 0 10px; white-space: nowrap; }
+  .add:hover { background: #eef2ff; }
+  .add.done { background: var(--blue); color: #fff; }
+  .empty { text-align: center; color: var(--text-3); padding: 60px 0; font-size: 14px; }
+
+  /* 하단 장바구니 바 */
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: #fff; border-top: 1px solid var(--line);
+         box-shadow: 0 -4px 16px rgba(0,0,0,.06); transform: translateY(100%); transition: transform .2s; }
+  .bar.show { transform: none; }
+  .bar-in { max-width: 1200px; margin: 0 auto; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex;
+            align-items: center; gap: 12px; }
+  .bar-sum { flex: 1; font-size: 13px; color: var(--text-2); }
+  .bar-sum b { display: block; font-size: 19px; color: var(--text); }
+  .btn-primary { height: 48px; border: 0; border-radius: 6px; background: var(--blue); color: #fff; font-size: 16px; font-weight: 700;
+                 padding: 0 22px; }
+  .btn-primary:hover { background: var(--blue-d); }
+  .btn-primary:disabled { background: #a9b9e8; cursor: default; }
+
+  /* 장바구니 패널 */
+  .dim { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 40; display: none; }
+  .dim.show { display: block; }
+  .panel { position: fixed; top: 0; right: 0; bottom: 0; width: 440px; max-width: 100%; background: var(--bg); z-index: 50;
+           transform: translateX(100%); transition: transform .22s; display: flex; flex-direction: column; }
+  .panel.show { transform: none; }
+  .panel-head { background: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+                border-bottom: 1px solid var(--line); }
+  .panel-head h3 { margin: 0; font-size: 17px; }
+  .x { border: 0; background: none; font-size: 26px; line-height: 1; color: var(--text-2); }
+  .panel-body { flex: 1; overflow-y: auto; padding: 12px; }
+  .box { background: #fff; border-radius: 8px; padding: 14px; margin-bottom: 10px; }
+  .box h4 { margin: 0 0 10px; font-size: 14px; }
+  .line { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid #f0f0f0; }
+  .line:first-of-type { border-top: 0; padding-top: 0; }
+  .line .em { width: 48px; height: 48px; border-radius: 6px; background: #f7f8fa; display: flex; align-items: center; justify-content: center;
+              font-size: 26px; flex-shrink: 0; }
+  .line .em img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; background: #fff; }
+  .line .info { flex: 1; min-width: 0; }
+  .line .nm { font-size: 13.5px; line-height: 1.35; word-break: keep-all; }
+  .line .row2 { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; gap: 8px; }
+  .line .stepper { flex: 0 0 112px; height: 32px; }
+  .line .amt { font-weight: 700; font-size: 15px; white-space: nowrap; }
+  .line .del { border: 0; background: none; color: var(--text-3); font-size: 18px; align-self: flex-start; padding: 0 2px; }
+  .totals div { display: flex; justify-content: space-between; font-size: 14px; color: var(--text-2); padding: 3px 0; }
+  .totals .grand { font-size: 17px; color: var(--text); font-weight: 800; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; }
+  .totals .grand span:last-child { color: var(--red); }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12.5px; color: var(--text-2); margin-bottom: 4px; }
+  .field input, .field textarea, .field select { width: 100%; background: #fff; color: inherit; border: 1px solid #d5d5d5; border-radius: 4px; padding: 10px; font-size: 15px; outline: 0; }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--blue); }
+  .field textarea { resize: vertical; min-height: 64px; }
+  .panel-foot { background: #fff; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+  .panel-foot .btn-primary { width: 100%; }
+  /* 주문내역 패널 */
+  .h-month { background: #fff; display: flex; align-items: center; justify-content: center; gap: 22px; padding: 10px; border-bottom: 1px solid var(--line); }
+  .h-month b { font-size: 16px; min-width: 96px; text-align: center; }
+  .h-month button { border: 1px solid #d5d5d5; background: #fff; border-radius: 50%; width: 32px; height: 32px; font-size: 18px; line-height: 1; color: var(--text); }
+  .h-month button:disabled { opacity: .3; }
+  .h-sum { display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; }
+  .h-sum span:last-child { color: var(--red); }
+  .h-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
+  .h-top b { font-size: 15px; }
+  .h-sub { font-size: 12.5px; color: var(--text-2); margin: 3px 0 8px; }
+  .h-it { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 4px 0; border-top: 1px solid #f3f3f3; }
+  .h-it > span:first-child { word-break: keep-all; }
+  .h-it > span:last-child { white-space: nowrap; color: var(--text-2); }
+  .h-note { font-size: 12.5px; color: var(--text-2); margin-top: 6px; }
+  .h-empty { text-align: center; color: var(--text-2); font-size: 14px; padding: 40px 0; }
+  .msg { font-size: 13px; color: var(--red); margin-bottom: 8px; min-height: 0; }
+
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: rgba(20,20,20,.88); color: #fff;
+           padding: 10px 16px; border-radius: 20px; font-size: 13.5px; z-index: 60; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .done-wrap { max-width: 480px; margin: 60px auto; background: #fff; border-radius: 10px; padding: 32px 22px; text-align: center; }
+  .done-wrap .ok { font-size: 48px; }
+  .done-wrap h2 { margin: 8px 0 6px; }
+  .done-wrap p { color: var(--text-2); font-size: 14px; line-height: 1.6; }
+
+  @media (max-width: 640px) {
+    .top-in { gap: 10px; padding: 8px 12px; }
+    .logo { font-size: 16px; }
+    .logo span { display: none; }
+    html[lang=en] .logo b { display: inline-block; white-space: normal; width: min-content; line-height: 1.05; font-size: 15px; }  /* Yongyong Farm → 두 줄로 */
+    .search { height: 38px; }
+    .client-bar { padding: 0 12px 6px; }
+    .tabs { top: 79px; }
+    main { padding: 12px 10px 110px; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .card { padding: 10px; }
+    .thumb { font-size: 52px; }
+    .price { font-size: 17px; }
+    .buy { flex-direction: column; }
+    .add { width: 100%; }
+    .result-head h2 { font-size: 16px; }
+    .result-head .cutoff { font-size: 11px; padding: 2px 7px; }
+    .rh-right { gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="logo"><b data-t="logo1">용용팜</b><span data-t="logo2"> 식자재</span></div>
+    <label class="search">
+      <input id="q" type="search" placeholder="찾고 싶은 상품을 검색해보세요" autocomplete="off">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    </label>
+    <button class="cart-btn" id="open-hist" aria-label="주문내역">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+      <span data-t="hist">주문내역</span>
+    </button>
+    <button class="cart-btn" id="open-cart" aria-label="장바구니">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
+      <span data-t="cart">장바구니</span><span class="badge" id="badge" data-n="0"></span>
+    </button>
+  </div>
+  <div class="client-bar"><div><strong id="client-name"></strong> <span data-t="clientBar">전용 주문서 · 표시 가격은 부가세 포함</span></div><div class="lang" id="lang" hidden><button data-lang="ko">한글</button><button data-lang="en">English</button></div></div>
+</header>
+
+<nav class="tabs"><div class="tabs-in" id="tabs"></div></nav>
+
+<main id="main">
+  <div class="result-head"><h2 id="list-title">전체</h2><div class="rh-right"><span class="cutoff" id="cutoff" data-t="cutoff" hidden>⏰ 익일주문은 16:30 마감</span><span id="list-count"></span></div></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="bar" id="bar">
+  <div class="bar-in">
+    <div class="bar-sum"><span id="bar-count"></span><b id="bar-total"></b></div>
+    <button class="btn-primary" id="bar-go" data-t="viewCart">장바구니 보기</button>
+  </div>
+</div>
+
+<div class="dim" id="dim"></div>
+<aside class="panel" id="panel" aria-label="장바구니">
+  <div class="panel-head"><h3><span data-t="cart">장바구니</span> <span id="panel-count" style="color:var(--blue)"></span></h3><button class="x" id="close-cart">×</button></div>
+  <div class="panel-body">
+    <div class="box"><h4 data-t="items">담은 상품</h4><div id="lines"></div></div>
+    <div class="box">
+      <h4 data-t="orderInfo">주문 정보</h4>
+      <div class="field"><label><span data-t="delDate">희망 배송일</span> <span style="color:var(--text-3,#999)" data-t="delRule">· 오후 4시 30분까지 주문 시 다음날 배송 (토·일·공휴일 제외)</span></label><select id="f-date"></select></div>
+      <div class="field"><label data-t="note">요청사항 (선택)</label><textarea id="f-note" placeholder="목록에 없는 품목, 배송 시간 등"></textarea></div>
+    </div>
+    <div class="box totals">
+      <div><span data-t="tCount">상품 수</span><span id="t-count"></span></div>
+      <div><span data-t="tTax">과세 상품</span><span id="t-tax"></span></div>
+      <div><span data-t="tFree">면세 상품</span><span id="t-free"></span></div>
+      <div class="grand"><span data-t="tTotal">총 주문금액</span><span id="t-total"></span></div>
+    </div>
+  </div>
+  <div class="panel-foot">
+    <div class="msg" id="msg"></div>
+    <button class="btn-primary" id="submit" data-t="submit">주문하기</button>
+  </div>
+</aside>
+
+<aside class="panel" id="hist" aria-label="주문내역">
+  <div class="panel-head"><h3 data-t="hist">주문내역</h3><button class="x" id="close-hist">×</button></div>
+  <div class="h-month"><button id="h-prev" aria-label="이전 달">‹</button><b id="h-label"></b><button id="h-next" aria-label="다음 달">›</button></div>
+  <div class="panel-body" id="h-body"></div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<div id="boot" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;font:15px -apple-system,BlinkMacSystemFont,sans-serif;color:#666;z-index:9999;text-align:center;padding:24px">주문서를 불러오는 중…</div>
+<script type="text/plain" id="main-src">var CART_KEY = 'yyf-foodco-cart-' + (DATA.code || DATA.client);
+var INFO_KEY = 'yyf-foodco-info-' + (DATA.code || DATA.client);
+
+var LANG_KEY = 'yyf-foodco-lang2-' + (DATA.code || DATA.client);
+var lang = DATA.catsEn && load(LANG_KEY, 'en') === 'en' ? 'en' : 'ko';  // 한글/English — catsEn이 있는 거래처만 전환 가능, 처음엔 영어로 열림
+function L(ko, en) { return lang === 'en' ? en : ko; }
+var TXT = {  // [data-t] 고정 문구의 영어
+  logo1: 'Yongyong Farm', logo2: ' Foods', hist: 'Orders', cart: 'Cart', clientBar: '· Prices include VAT',
+  viewCart: 'View cart', items: 'Items', orderInfo: 'Order details', delDate: 'Delivery date',
+  delRule: '· Order by 4:30 PM (KST) for next-day delivery (no weekends/holidays)', note: 'Requests (optional)', tCount: 'Items',
+  cutoff: '⏰ Next-day cutoff 4:30 PM', tTax: 'Taxable items', tFree: 'Tax-free items', tTotal: 'Order total', submit: 'Place order'
+};
+var byId = {}, byName = {};
+DATA.products.forEach(function (p, i) { byId[p.id] = p; byName[p.name] = p; p._i = i; });
+// 카테고리 안에서 브랜드별로 묶어 정렬(브랜드 가나다순, 브랜드 없는 상품은 뒤) — 같은 브랜드 안은 원래 순서(많이 팔린 순)
+function sortProducts() {
+  DATA.products.sort(function (a, b) {
+    var ca = DATA.cats.indexOf(a.cat), cb = DATA.cats.indexOf(b.cat);
+    if (ca !== cb) return ca - cb;
+    var ba = brandOf(a), bb = brandOf(b);
+    if (ba !== bb) return !ba ? 1 : !bb ? -1 : ba.localeCompare(bb, lang);
+    if (a.cat === '원두' && (a.spec === '1kg') !== (b.spec === '1kg')) return a.spec === '1kg' ? -1 : 1;  // 원두: 1kg 먼저, 500g은 그 아래
+    return a._i - b._i;
+  });
+}
+sortProducts();
+var cart = load(CART_KEY, {});
+function stepOf(p) { return (p && p.detail && p.detail.step) || 1; }   // 박스 단위 상품(탄산수 20개 등)
+function roundStep(id, q) { var s = stepOf(byId[id]); return Math.ceil(q / s) * s; }
+Object.keys(cart).forEach(function (id) { if (!byId[id]) delete cart[id]; else cart[id] = roundStep(id, cart[id]); });
+var draft = {};            // 아직 담지 않은 카드의 수량
+var firstTab = DATA.products.some(function (p) { return p.mine; }) ? '__mine' : '__all';
+var state = { cat: firstTab, q: '' };
+
+function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function won(n) { return lang === 'en' ? '₩' + Math.round(n).toLocaleString('en-US') : Math.round(n).toLocaleString('ko-KR') + '원'; }
+function priceHtml(n) { return lang === 'en' ? '<small>₩</small>' + Math.round(n).toLocaleString('en-US') : Math.round(n).toLocaleString('ko-KR') + '<small>원</small>'; }
+// 영어 모드에서는 상품마다 build.py가 만든 p.en(i18n_en.json) 값을 쓴다 — 없으면 한글 그대로
+function E(p, k) { return lang === 'en' && p.en && p.en[k]; }
+function pname(p) { return E(p, 'name') || p.name; }
+function punit(p) { return E(p, 'unit') || p.unit; }
+function ptax(p) { return lang === 'en' ? (p.tax === '과세' ? 'Taxable' : 'Tax-free') : p.tax; }
+function catName(c) { return lang === 'en' && DATA.catsEn && DATA.catsEn[c] || c; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function $(id) { return document.getElementById(id); }
+function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 1500); }
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  $('client-name').textContent = lang === 'en' ? (DATA.clientEn || DATA.client) : DATA.client;
+  [].forEach.call(document.querySelectorAll('[data-t]'), function (el) {
+    if (!el.dataset.ko) el.dataset.ko = el.textContent;
+    el.textContent = lang === 'en' ? TXT[el.dataset.t] : el.dataset.ko;
+  });
+  $('q').placeholder = L('찾고 싶은 상품을 검색해보세요', 'Search products');
+  $('f-note').placeholder = L('목록에 없는 품목, 배송 시간 등', 'Items not on the list, delivery time, etc.');
+  refreshMinDate();  // 배송일 목록의 요일 표기도 언어에 맞춘다
+  [].forEach.call($('lang').querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
+  fixTabsTop();
+}
+// 헤더 높이가 언어·화면 폭에 따라 달라지므로 카테고리 탭의 sticky 위치를 실제 높이에 맞춘다
+function fixTabsTop() { document.querySelector('.tabs').style.top = document.querySelector('.top').offsetHeight + 'px'; }
+window.addEventListener('resize', fixTabsTop);
+if (DATA.catsEn) {
+  $('lang').hidden = false;
+  $('lang').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-lang]'); if (!b || b.dataset.lang === lang) return;
+    lang = b.dataset.lang; save(LANG_KEY, lang);
+    sortProducts(); applyLang(); renderTabs(); renderGrid(); renderCart();
+    if ($('hist').classList.contains('show')) loadHist();
+  });
+}
+applyLang();
+
+/* 탭 */
+function renderTabs() {
+  var tabs = [];
+  if (DATA.products.some(function (p) { return p.mine; })) tabs.push(['__mine', L('⭐ 자주 주문', '⭐ Frequent')]);
+  tabs.push(['__all', L('전체', 'All')]);
+  DATA.cats.forEach(function (c) { if (DATA.products.some(function (p) { return p.cat === c; })) tabs.push([c, catName(c)]); });
+  $('tabs').innerHTML = tabs.map(function (t) {
+    return '<button class="tab' + (state.cat === t[0] ? ' on' : '') + '" data-cat="' + esc(t[0]) + '">' + esc(t[1]) + '</button>';
+  }).join('');
+}
+$('tabs').addEventListener('click', function (e) {
+  var b = e.target.closest('.tab'); if (!b) return;
+  state.cat = b.dataset.cat; state.q = ''; $('q').value = '';
+  renderTabs(); renderGrid(); window.scrollTo(0, 0);
+});
+$('q').addEventListener('input', function () { state.q = this.value.trim(); renderGrid(); });
+
+/* 상품 목록 */
+function visible() {
+  var q = state.q.replace(/\s/g, '').toLowerCase();
+  return DATA.products.filter(function (p) {
+    if (q) return (brandOf(p) + p.name + p.spec + p.cat + (p.en ? p.en.name + p.en.brand + catName(p.cat) : '')).replace(/\s/g, '').toLowerCase().indexOf(q) >= 0;
+    if (state.cat === '__mine') return p.mine;
+    if (state.cat === '__all') return p.cat !== '원두';  // 원두는 원두 탭에서만(1kg·500g)
+    return p.cat === state.cat;
+  });
+}
+// detail.imgPad(%): 사진이 꽉 차서 옆 상품보다 커 보일 때 여백을 줘서 크기를 맞춘다(직접 찍은 사진 등)
+function pic(p) { var pad = p.detail && p.detail.imgPad; return p.img ? '<img src="' + esc(p.img) + '"' + (pad ? ' style="padding:' + pad + '%;box-sizing:border-box"' : '') + ' alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode(\'' + p.emoji + '\'))">' : p.emoji; }
+function brandOf(p) { return E(p, 'brand') || (p.detail && p.detail.brand) || (p.cat === '원두' ? L('카페샘', 'Cafe Saem') : ''); }
+function cardHtml(p) {
+  var inCart = cart[p.id] > 0;
+  var st = stepOf(p), qty = inCart ? cart[p.id] : (draft[p.id] || st);
+  var flags = (p.mine ? '<span class="flag mine">' + L('주문이력', 'Ordered') + '</span>' : '') + (p.popular ? '<span class="flag pop">' + L('인기', 'Popular') + '</span>' : '');
+  return '<div class="card' + (inCart ? ' in-cart' : '') + '" data-id="' + p.id + '">' +
+    '<div class="thumb' + (p.sticker ? ' has-sticker" data-act="sticker' : p.detail ? ' has-detail" data-act="detail' : '') + '"><div class="flags">' + flags + '</div>' + pic(p) +
+      (p.sticker || p.detail ? '<span class="zoom">' + L('상세 보기', 'Details') + '</span>' : '') + '</div>' +
+    '<div class="cbrand">' + (esc(brandOf(p)) || '&nbsp;') + '</div>' +
+    '<div class="name">' + esc(pname(p)) + '</div>' +
+    '<div class="spec">' + esc(p.spec || '') + '</div>' +
+    '<div class="price">' + priceHtml(p.price) + '</div>' +
+    '<div class="price-sub">' + L('1', 'per 1 ') + esc(punit(p)) + ' · ' + ptax(p) + (st > 1 ? ' · <b style="color:var(--blue)">' + L(st + esc(p.unit) + '(1박스) 단위', 'in steps of ' + st) + '</b>' : '') + '</div>' +
+    '<div class="buy">' +
+      '<div class="stepper"><button data-act="minus" ' + (qty <= (inCart ? 0 : st) ? 'disabled' : '') + '>−</button>' +
+      '<input data-act="qty" type="number" inputmode="numeric" min="0" step="' + st + '" value="' + qty + '"><button data-act="plus">+</button></div>' +
+      '<button class="add' + (inCart ? ' done' : '') + '" data-act="add">' + (inCart ? L('담김 ✓', 'Added ✓') : L('담기', 'Add')) + '</button>' +
+    '</div></div>';
+}
+function renderGrid() {
+  var list = visible();
+  var title = state.q ? L('\'' + state.q + '\' 검색결과', 'Results for "' + state.q + '"') : state.cat === '__mine' ? L('자주 주문한 상품', 'Frequently ordered') : state.cat === '__all' ? L('전체 상품', 'All products') : catName(state.cat);
+  $('list-title').textContent = title;
+  $('cutoff').hidden = !!state.q || state.cat !== firstTab;  // 첫 화면(자주 주문, 없으면 전체)에만 마감 안내
+  $('list-count').textContent = L(list.length + '개', list.length + (list.length === 1 ? ' item' : ' items'));
+  $('grid').innerHTML = list.length ? list.map(cardHtml).join('') : '';
+  if (!list.length) $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1">' + L('검색 결과가 없습니다.<br>목록에 없는 품목은 장바구니의 요청사항에 적어주세요.', 'No results.<br>For items not on the list, write them in Requests in your cart.') + '</div>';
+}
+function refreshCard(id) {
+  var el = document.querySelector('.card[data-id="' + id + '"]');
+  if (el) el.outerHTML = cardHtml(byId[id]);
+}
+function setCart(id, qty) {
+  qty = roundStep(id, Math.max(0, Math.min(999, Math.floor(qty) || 0)));
+  if (qty > 0) cart[id] = qty; else delete cart[id];
+  save(CART_KEY, cart); refreshCard(id); renderCart();
+}
+
+// 원두 스티커 팝업 — 카드 사진을 누르면 크게 보여준다(배경·✕·Esc로 닫기)
+function openSticker(p) {
+  var pop = $('sticker-pop');
+  if (!pop) {
+    pop = document.createElement('div'); pop.id = 'sticker-pop';
+    pop.innerHTML = '<div class="box"><button class="x" aria-label="닫기">✕</button><div class="ttl"></div><img alt=""></div>';
+    document.body.appendChild(pop);
+    pop.addEventListener('click', function (e) { if (e.target === pop || e.target.closest('.x')) pop.classList.remove('open'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pop.classList.remove('open'); });
+  }
+  pop.querySelector('.ttl').textContent = pname(p);
+  pop.querySelector('img').src = p.sticker;
+  pop.classList.add('open');
+}
+// 식자재 상세 팝업 — 카드 사진을 누르면 보라티알 카탈로그 내용(브랜드·소비기한·설명)을 보여준다
+function openDetail(p) {
+  var pop = $('detail-pop');
+  if (!pop) {
+    pop = document.createElement('div'); pop.id = 'detail-pop';
+    pop.innerHTML = '<div class="box" role="dialog" aria-modal="true"><button class="x" aria-label="닫기">✕</button><div class="inner"></div></div>';
+    document.body.appendChild(pop);
+    pop.addEventListener('click', function (e) {
+      if (e.target === pop || e.target.closest('.x')) { pop.classList.remove('open'); return; }
+      var a = e.target.closest('[data-dact]'); if (!a) return;
+      var id = pop.dataset.id;
+      if (cart[id] > 0) { pop.classList.remove('open'); openCart(); return; }
+      setCart(id, draft[id] || stepOf(byId[id])); delete draft[id]; toast(L('장바구니에 담았습니다', 'Added to cart')); pop.classList.remove('open');  // 담으면 팝업 닫고 목록으로
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pop.classList.remove('open'); });
+  }
+  var d = p.detail, inCart = cart[p.id] > 0;
+  var en = lang === 'en' ? (p.en || {}) : null;
+  var rows = (en ? [['Size', p.spec], ['Shelf life', en.shelf], ['Origin', en.origin], ['Cooking time', en.cook], ['Storage / type', en.note], ['Tax', ptax(p)]]
+                 : [['규격', p.spec], ['소비기한', d.shelf], ['원산지', d.origin], ['조리시간', d.cook], ['보관·구분', d.note], ['과세', p.tax]])
+    .filter(function (r) { return r[1]; })
+    .map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+  pop.dataset.id = p.id;
+  pop.querySelector('.inner').innerHTML =
+    '<div class="hero">' + pic(p) + '</div><div class="body">' +
+    '<div class="brand">' + esc(brandOf(p)) + '</div><h3>' + esc(pname(p)) + '</h3>' +
+    (en ? (d.en && d.en !== en.name ? '<div class="en">' + esc(d.en) + '</div>' : '')  // 영어 모드: 원어(이탈리아어 등) 제품명
+        : d.en ? '<div class="en">' + esc(d.title && d.title !== p.name ? d.title + ' · ' : '') + esc(d.en) + '</div>' : '') +
+    '<div class="price">' + priceHtml(p.price) + ' <span class="price-sub">/ ' + L('1', '1 ') + esc(punit(p)) + '</span></div>' +
+    '<table>' + rows + '</table>' +
+    '<p class="desc">' + esc(en ? en.desc || '' : d.desc || '') + '</p>' +
+    (en ? (en.info ? '<p class="binfo"><b>' + esc(en.brand) + '</b> — ' + esc(en.info) + '</p>' : '')
+        : d.brandInfo ? '<p class="binfo"><b>' + esc(d.brand) + '</b> — ' + esc(d.brandInfo) + '</p>' : '') +
+    '<div class="act"><button data-dact="add" class="' + (inCart ? 'done' : '') + '">' + (inCart ? L('장바구니에 담김 ✓ (' + cart[p.id] + '개) · 장바구니 보기', 'In cart ✓ (' + cart[p.id] + ') · View cart') : L('장바구니 담기', 'Add to cart')) + '</button></div>' +
+    '<div class="src">' + L('상품 정보 출처: 보라티알 2026 카탈로그', 'Product info: Boratr 2026 catalogue') + '</div></div>';
+  pop.querySelector('.box').scrollTop = 0;
+  pop.classList.add('open');
+}
+$('grid').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-act]'); if (!b || b.dataset.act === 'qty') return;
+  var id = b.closest('.card').dataset.id, inCart = cart[id] > 0;
+  if (b.dataset.act === 'sticker') { openSticker(byId[id]); return; }
+  if (b.dataset.act === 'detail') { openDetail(byId[id]); return; }
+  var st = stepOf(byId[id]), cur = inCart ? cart[id] : (draft[id] || st);
+  if (b.dataset.act === 'plus' || b.dataset.act === 'minus') {
+    var n = cur + (b.dataset.act === 'plus' ? st : -st);
+    if (inCart) setCart(id, n); else { draft[id] = Math.max(st, n); refreshCard(id); }
+  } else if (b.dataset.act === 'add') {
+    if (inCart) { openCart(); return; }
+    setCart(id, cur); delete draft[id]; toast(L('장바구니에 담았습니다', 'Added to cart'));
+  }
+});
+$('grid').addEventListener('change', function (e) {
+  if (e.target.dataset.act !== 'qty') return;
+  var id = e.target.closest('.card').dataset.id, v = parseInt(e.target.value, 10) || 0;
+  if (cart[id] > 0) setCart(id, v); else { draft[id] = Math.max(stepOf(byId[id]), roundStep(id, v)); refreshCard(id); }
+});
+
+/* 장바구니 */
+function cartLines() { return Object.keys(cart).map(function (id) { var p = byId[id]; return { p: p, qty: cart[id], amt: p.price * cart[id] }; }); }
+function renderCart() {
+  var lines = cartLines(), total = 0, tax = 0, free = 0;
+  lines.forEach(function (l) { total += l.amt; if (l.p.tax === '과세') tax += l.amt; else free += l.amt; });
+  var n = lines.length;
+  $('badge').textContent = n || ''; $('badge').dataset.n = n;
+  $('bar').classList.toggle('show', n > 0);
+  $('bar-count').textContent = L(n + '개 상품', n + (n === 1 ? ' item' : ' items'));
+  $('bar-total').textContent = won(total);
+  $('panel-count').textContent = n ? n : '';
+  $('t-count').textContent = L(n + '개', String(n)); $('t-tax').textContent = won(tax); $('t-free').textContent = won(free); $('t-total').textContent = won(total);
+  $('lines').innerHTML = n ? lines.map(function (l) {
+    return '<div class="line" data-id="' + l.p.id + '"><div class="em">' + pic(l.p) + '</div><div class="info">' +
+      '<div class="nm">' + esc(pname(l.p)) + (l.p.spec ? ' <span style="color:var(--text-3)">' + esc(l.p.spec) + '</span>' : '') + '</div>' +
+      '<div style="font-size:12px;color:var(--text-3);margin-top:2px">' + won(l.p.price) + ' / ' + esc(punit(l.p)) + '</div>' +
+      '<div class="row2"><div class="stepper"><button data-act="minus">−</button><input data-act="qty" type="number" inputmode="numeric" value="' + l.qty + '"><button data-act="plus">+</button></div>' +
+      '<div class="amt">' + won(l.amt) + '</div></div></div><button class="del" data-act="del" aria-label="삭제">×</button></div>';
+  }).join('') : '<div class="empty" style="padding:24px 0">' + L('장바구니가 비어 있습니다.', 'Your cart is empty.') + '</div>';
+  $('submit').disabled = !n;
+}
+$('lines').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-act]'); if (!b || b.dataset.act === 'qty') return;
+  var id = b.closest('.line').dataset.id;
+  if (b.dataset.act === 'del') setCart(id, 0);
+  else setCart(id, cart[id] + (b.dataset.act === 'plus' ? 1 : -1) * stepOf(byId[id]));
+});
+$('lines').addEventListener('change', function (e) {
+  if (e.target.dataset.act === 'qty') setCart(e.target.closest('.line').dataset.id, parseInt(e.target.value, 10) || 0);
+});
+function openCart() { refreshMinDate(); $('panel').classList.add('show'); $('dim').classList.add('show'); $('msg').textContent = ''; }
+function closeCart() { $('panel').classList.remove('show'); $('dim').classList.remove('show'); }
+$('open-cart').onclick = openCart; $('bar-go').onclick = openCart; $('close-cart').onclick = closeCart;
+$('dim').onclick = function () { closeCart(); closeHist(); };
+
+/* 주문내역 (월별) */
+var histMonth = '';
+function kstMonthNow() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 7); }
+function openHist() { histMonth = histMonth || kstMonthNow(); $('hist').classList.add('show'); $('dim').classList.add('show'); loadHist(); }
+function closeHist() { $('hist').classList.remove('show'); $('dim').classList.remove('show'); }
+function shiftMonth(d) {
+  var p = histMonth.split('-').map(Number);
+  histMonth = new Date(Date.UTC(p[0], p[1] - 1 + d, 1)).toISOString().slice(0, 7); loadHist();
+}
+function loadHist() {
+  var m = histMonth, p = m.split('-');
+  $('h-label').textContent = L(p[0] + '년 ' + Number(p[1]) + '월', ['January','February','March','April','May','June','July','August','September','October','November','December'][Number(p[1]) - 1] + ' ' + p[0]);
+  $('h-next').disabled = m >= kstMonthNow();
+  if (!EXEC_URL) { $('h-body').innerHTML = '<div class="h-empty">' + L('미리보기에서는 주문내역을 불러올 수 없습니다.', 'Order history is not available in preview.') + '</div>'; return; }
+  $('h-body').innerHTML = '<div class="h-empty">' + L('불러오는 중…', 'Loading…') + '</div>';
+  fetch(EXEC_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'history', code: DATA.code, month: m }) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      if (m !== histMonth) return;  // 그 사이 다른 달로 넘김
+      if (!res.ok) throw new Error(res.error || '조회 실패');
+      renderHist(res);
+    })
+    .catch(function (err) { if (m === histMonth) $('h-body').innerHTML = '<div class="h-empty">' + L('주문내역을 불러오지 못했습니다.', 'Could not load your orders.') + '<br>' + esc(err.message) + '</div>'; });
+}
+function renderHist(res) {
+  if (!res.orders.length) { $('h-body').innerHTML = '<div class="h-empty">' + L('이 달의 주문 내역이 없습니다.', 'No orders this month.') + '</div>'; return; }
+  $('h-body').innerHTML = '<div class="box h-sum"><span>' + L(res.orders.length + '건 주문', res.orders.length + (res.orders.length === 1 ? ' order' : ' orders')) + '</span><span>' + won(res.total) + '</span></div>' +
+    res.orders.map(function (o) {
+      return '<div class="box"><div class="h-top"><span>' + L(esc(o.at) + ' 주문', 'Ordered ' + esc(o.at)) + '</span><b>' + won(o.total) + '</b></div>' +
+        '<div class="h-sub">' + L('배송 ', 'Delivery ') + esc(o.delivery || '-') + (o.orderer ? ' · ' + esc(o.orderer) : '') + '</div>' +
+        o.items.map(function (it) {
+          var hp = byId[it.id] || byName[it.name];  // 시트엔 한글 상품명 — 영어 모드면 지금 카탈로그의 영어 이름으로
+          return '<div class="h-it"><span>' + esc(hp ? pname(hp) : it.name) + (it.spec ? ' <span style="color:var(--text-3)">' + esc(it.spec) + '</span>' : '') +
+                 ' ×' + it.qty + '</span><span>' + won(it.amount) + '</span></div>';
+        }).join('') +
+        (o.note ? '<div class="h-note">' + L('요청: ', 'Requests: ') + esc(o.note) + '</div>' : '') + '</div>';
+    }).join('');
+}
+$('open-hist').onclick = openHist; $('close-hist').onclick = closeHist;
+$('h-prev').onclick = function () { shiftMonth(-1); }; $('h-next').onclick = function () { shiftMonth(1); };
+
+/* 배송일: 한국시간 오후 4시 30분까지 주문 → 다음날, 이후 → 모레부터. 토·일요일·공휴일(DATA.holidays)은 고를 수 없다 */
+function isDeliveryDay(ymd) {
+  var w = new Date(ymd + 'T00:00:00Z').getUTCDay();
+  return w !== 0 && w !== 6 && (DATA.holidays || []).indexOf(ymd) < 0;
+}
+function minDeliveryDate() {
+  var k = new Date(Date.now() + 9 * 3600000);  // KST를 UTC 필드로 다룸
+  var add = (k.getUTCHours() * 60 + k.getUTCMinutes() < 16 * 60 + 30) ? 1 : 2;
+  k.setUTCDate(k.getUTCDate() + add);
+  while (!isDeliveryDay(k.toISOString().slice(0, 10))) k.setUTCDate(k.getUTCDate() + 1);
+  return k.toISOString().slice(0, 10);
+}
+function refreshMinDate() {
+  var sel = $('f-date'), cur = sel.value, m = minDeliveryDate(), d = new Date(m + 'T00:00:00Z'), html = '';
+  var end = new Date(d.getTime() + 30 * 86400000);  // 가장 빠른 배송일부터 30일 안의 평일만 보여준다
+  var wk = lang === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['일', '월', '화', '수', '목', '금', '토'];
+  var mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  for (; d < end; d.setUTCDate(d.getUTCDate() + 1)) {
+    var v = d.toISOString().slice(0, 10);
+    if (!isDeliveryDay(v)) continue;
+    var t = lang === 'en' ? wk[d.getUTCDay()] + ', ' + mon[d.getUTCMonth()] + ' ' + d.getUTCDate()
+                          : (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 (' + wk[d.getUTCDay()] + ')';
+    html += '<option value="' + v + '">' + t + '</option>';
+  }
+  sel.innerHTML = html;
+  sel.value = cur && cur >= m && isDeliveryDay(cur) ? cur : m;
+  if (!sel.value) sel.value = m;
+}
+refreshMinDate();
+
+$('submit').onclick = function () {
+  var lines = cartLines(); if (!lines.length) return;
+  if (!$('f-date').value) { $('msg').textContent = L('희망 배송일을 선택해 주세요.', 'Please choose a delivery date.'); return; }
+  var minD = minDeliveryDate();
+  if ($('f-date').value < minD || !isDeliveryDay($('f-date').value)) { refreshMinDate(); $('msg').textContent = L('오후 4시 30분이 지나 ' + minD + ' 이후로만 배송 가능합니다. 날짜를 확인해 주세요.', 'It is past 4:30 PM, so delivery is available from ' + minD + '. Please check the date.'); return; }
+  var payload = { code: DATA.code, delivery_date: $('f-date').value, note: $('f-note').value.trim(),
+                  items: lines.map(function (l) { return { id: l.p.id, qty: l.qty }; }) };
+  var btn = this; btn.disabled = true; btn.textContent = L('주문 접수 중…', 'Placing order…'); $('msg').textContent = '';
+  if (!EXEC_URL) {  // 로컬 미리보기
+    console.log('[미리보기] 주문 데이터', payload);
+    return setTimeout(function () { done(lines); }, 400);
+  }
+  fetch(EXEC_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      if (!res.ok) throw new Error(res.error || '접수 실패');
+      done(lines);
+    })
+    .catch(function (err) {
+      btn.disabled = false; btn.textContent = L('주문하기', 'Place order');
+      $('msg').textContent = L('주문을 접수하지 못했습니다: ' + err.message + ' — 잠시 후 다시 시도해 주세요.', 'Could not place your order: ' + err.message + ' — please try again shortly.');
+    });
+};
+function done(lines) {
+  var total = lines.reduce(function (s, l) { return s + l.amt; }, 0);
+  cart = {}; save(CART_KEY, cart); closeCart(); $('bar').classList.remove('show');
+  document.querySelector('.tabs').style.display = 'none';
+  $('main').innerHTML = '<div class="done-wrap"><div class="ok">✅</div><h2>' + L('주문이 접수되었습니다', 'Your order has been received') + '</h2>' +
+    '<p>' + esc($('client-name').textContent) + ' · ' + L(lines.length + '개 상품', lines.length + (lines.length === 1 ? ' item' : ' items')) + ' · <b>' + won(total) + '</b><br>' + L('희망 배송일 ', 'Delivery date ') + esc($('f-date').value) +
+    '<br>' + L('확인 후 연락드리겠습니다. 감사합니다.', 'We will confirm and get back to you. Thank you!') + '</p>' +
+    '<button class="btn-primary" style="margin-top:14px" onclick="location.reload()">' + L('새 주문하기', 'New order') + '</button></div>';
+  window.scrollTo(0, 0);
+}
+
+renderTabs(); renderGrid(); renderCart();
+</script>
+<script>
+(function () {
+  var API = "https://script.google.com/macros/s/AKfycbzDUApitWtBO9F4S8xYEeU_YvdedU-2eyJfJtIba1Lwz3qx9TGh_NOY5vBQxI4dwgYe/exec";
+  var k = new URLSearchParams(location.search).get('k') || '';
+  var boot = document.getElementById('boot');
+  function fail(msg) { boot.innerHTML = msg + '<br>용용팜에 문의해 주세요.'; }
+  if (!k) return fail('주문 링크가 올바르지 않습니다.');
+  fetch(API + '?k=' + encodeURIComponent(k) + '&format=json').then(function (r) { return r.json(); }).then(function (res) {
+    if (!res.ok) return fail('주문 링크가 올바르지 않습니다.');
+    window.DATA = res.data; window.EXEC_URL = res.execUrl || API;
+    document.title = '용용팜 식자재 주문 — ' + res.data.client;
+    var s = document.createElement('script'); s.text = document.getElementById('main-src').textContent;
+    document.body.appendChild(s); boot.remove();
+  }).catch(function () { fail('주문서를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.'); });
+})();
+</script>
+</body>
+</html>
