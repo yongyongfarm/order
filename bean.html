@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>café SAEM 원두 주문서</title>
+<meta property="og:title" content="café SAEM 원두 주문서">
+<meta property="og:description" content="여기를 눌러 이번 주 원두를 주문하세요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#faf6ef;--card:#fff;--ink:#2b2621;--sub:#86786a;--line:#ece4d8;--clay:#b5502e;--clay-soft:#f4e3da;--sage:#5f8566;--sage-soft:#e6efe4;--shadow:0 1px 3px rgba(43,38,33,.06)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--cream:#1b1714;--card:#262019;--ink:#f1ece4;--sub:#a89a89;--line:#3a3229;--clay:#e2895d;--clay-soft:#3c2a20;--sage:#8ec096;--sage-soft:#223027;--shadow:0 1px 3px rgba(0,0,0,.3)}}
+:root[data-theme="dark"]{--cream:#1b1714;--card:#262019;--ink:#f1ece4;--sub:#a89a89;--line:#3a3229;--clay:#e2895d;--clay-soft:#3c2a20;--sage:#8ec096;--sage-soft:#223027;--shadow:0 1px 3px rgba(0,0,0,.3)}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:'Noto Sans KR',-apple-system,sans-serif;display:flex;justify-content:center;padding-bottom:96px}
+.page{width:100%;max-width:480px;padding:28px 16px 40px}
+.brand{text-align:center;margin-bottom:6px}
+.brand .logo{font-family:'Caveat',cursive;font-size:32px;font-weight:700}
+.brand .week{font-size:12px;color:var(--sub);letter-spacing:.04em;margin-top:2px}
+.lead-in{text-align:center;font-size:13px;color:var(--sub);line-height:1.7;margin:14px 0 22px}
+h2.cat-title{font-size:12.5px;font-weight:700;color:var(--clay);letter-spacing:.09em;text-transform:uppercase;margin:26px 0 10px 2px}
+h2.cat-title:first-of-type{margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.bean-block{border-bottom:1px solid var(--line)}
+.bean-block:last-child{border-bottom:none}
+.bean-header{padding:13px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bean-block.expanded .bean-header{padding-bottom:8px}
+.item-name-row{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.chevron{font-size:10px;color:var(--sub);flex-shrink:0;width:10px;display:inline-block}
+.item-name{font-size:14.5px;font-weight:600;line-height:1.35}
+.item-tag-new{font-size:9.5px;font-weight:700;color:#fff;background:var(--clay);padding:1px 5px;border-radius:4px;letter-spacing:.03em;flex-shrink:0}
+.sel-badge{font-size:11px;font-weight:700;color:var(--sage);background:var(--sage-soft);padding:2px 7px;border-radius:6px;margin-left:auto;white-space:nowrap}
+.item-note{font-size:11.5px;color:var(--sub);margin-top:2px;line-height:1.5;padding-left:16px}
+.item-ratings{font-size:10.5px;color:var(--sub);opacity:.85;margin-top:2px;line-height:1.5;padding-left:16px;letter-spacing:.01em}
+.item-row{display:flex;align-items:center;gap:10px;padding:8px 14px}
+.item-row.selected{background:var(--sage-soft)}
+.item-row:last-child{padding-bottom:13px}
+.item-main{flex:1;min-width:0}
+.format-label{font-size:13px;font-weight:500}
+.item-price{font-size:12px;color:var(--sub);margin-top:2px;font-variant-numeric:tabular-nums}
+.item-price b{color:var(--ink);font-weight:600}
+.stepper{display:flex;align-items:center;gap:0;flex-shrink:0}
+.stepper button{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.stepper button:active{background:var(--clay-soft)}
+.stepper .qty{width:28px;text-align:center;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.prep-block{padding:0 14px 12px}
+.prep-block:last-child{padding-bottom:13px}
+.prep-label{font-size:11px;color:var(--sub);margin-bottom:6px}
+.prep-group{display:flex;gap:6px}
+.prep-group+.prep-group{margin-top:8px}
+.prep-opt{flex:1;text-align:center;padding:7px 4px;border-radius:8px;border:1px solid var(--line);background:var(--cream);font-size:12.5px;font-weight:600;cursor:pointer;color:var(--sub);font-family:inherit}
+.prep-opt.active{background:var(--clay-soft);border-color:var(--clay);color:var(--clay)}
+.bag-card{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--card)}
+.bag-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12.5px;font-weight:700}
+.bag-head .sp{flex:1}
+.bag-head select{padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--cream);font-size:12.5px;font-weight:600;font-family:inherit;color:var(--ink)}
+.bag-del,.bag-add{padding:5px 10px;border-radius:8px;border:1px dashed var(--line);background:transparent;font-size:12px;font-weight:600;color:var(--sub);cursor:pointer;font-family:inherit}
+.bag-add{width:100%;padding:8px}
+.section-block{margin-bottom:4px}
+.order-card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 16px;margin-top:26px}
+.order-card .oc-title{font-size:12.5px;font-weight:700;color:var(--sub);letter-spacing:.07em;text-transform:uppercase;margin-bottom:12px}
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:12.5px;color:var(--sub);margin-bottom:5px}
+.field input[type="text"],.field input[type="tel"],.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:14px;font-family:inherit;color:var(--ink);background:var(--cream);outline:none}
+.field input:focus,.field textarea:focus{border-color:var(--clay)}
+.field textarea{resize:vertical;min-height:56px}
+.delivery-options{display:flex;gap:8px}
+.delivery-opt,.rc-opt{flex:1;text-align:center;padding:11px 4px;border-radius:10px;border:1px solid var(--line);background:var(--cream);font-size:13.5px;font-weight:600;cursor:pointer;color:var(--sub)}
+.delivery-opt.active,.rc-opt.active{background:var(--clay-soft);border-color:var(--clay);color:var(--clay)}
+.recipient-fields,.pickup-fields{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);display:none}
+.recipient-fields.show,.pickup-fields.show{display:block}
+.same-check{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin-bottom:12px;cursor:pointer}
+.same-check input{width:auto;margin:0}
+.saved-note{font-size:12px;color:var(--sub);margin:-6px 0 12px}
+.saved-note a{color:var(--clay);text-decoration:underline}
+input[readonly]{background:var(--cream);color:var(--sub)}
+.receipt-fields{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);display:none}
+.receipt-fields.show{display:block}
+.receipt-sub{display:flex;gap:8px;margin-bottom:12px}
+.rc-hint{font-size:12px;color:var(--sub);line-height:1.5;margin-top:2px}
+.field input[type="email"]{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:14px;font-family:inherit;color:var(--ink);background:var(--cream);outline:none}
+.field input[type="email"]:focus{border-color:var(--clay)}
+.sub-options{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:none;gap:8px}
+.sub-options.show{display:flex}
+.sub-opt,.rc-sub{flex:1;text-align:center;padding:9px 4px;border-radius:9px;border:1px solid var(--line);background:var(--cream);font-size:12.5px;font-weight:600;cursor:pointer;color:var(--sub)}
+.sub-opt.active,.rc-sub.active{background:var(--clay-soft);border-color:var(--clay);color:var(--clay)}
+.date-input-wrap{position:relative}
+.field input[type="date"]{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:100%;height:40px;border:1px solid var(--line);border-radius:9px;padding:0 36px 0 11px;font-size:14px;line-height:normal;font-family:inherit;color:var(--ink);background:var(--cream);outline:none}
+.field input[type="date"]:focus{border-color:var(--clay)}
+.date-input-wrap .date-emoji{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none}
+.summary-bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.06);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
+.summary-bar .total-block{flex:1;min-width:0}
+.summary-bar .total-label{font-size:10.5px;color:var(--sub);letter-spacing:.05em}
+.summary-bar .total-amount{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.discount-note{font-size:11.5px;color:var(--sub);margin-top:2px}
+.discount-note.on{color:var(--clay);font-weight:600}
+.summary-bar button.submit-btn{background:var(--clay);color:#fff;border:none;border-radius:10px;padding:13px 22px;font-size:14.5px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
+.summary-bar button.submit-btn:disabled{background:var(--line);color:var(--sub);cursor:not-allowed}
+.error-msg{font-size:12px;color:var(--clay);margin-top:8px;display:none}
+.error-msg.show{display:block}
+.footer-note{text-align:center;font-size:11px;color:var(--sub);line-height:1.8;margin-top:24px}
+.success-screen{max-width:480px;margin:0 auto;padding:60px 20px;text-align:center}
+.success-screen .check{font-size:52px;margin-bottom:16px}
+.success-screen h1{font-size:20px;margin-bottom:8px}
+.success-screen p{font-size:13.5px;color:var(--sub);line-height:1.8}
+.success-summary{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:24px;text-align:left;font-size:13px;line-height:1.9;white-space:pre-wrap}
+.quote-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 20px;margin-top:24px;text-align:left}
+.quote-title{font-size:17px;font-weight:700;color:var(--ink)}
+.quote-hr{border:none;border-top:1px solid var(--line);margin:12px 0}
+.quote-meta{font-size:12.5px;color:var(--sub);line-height:1.7}
+.quote-items-head{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--sub);margin-top:14px}
+.quote-cat{font-size:11.5px;font-weight:700;color:#0070f3;margin:10px 0 4px}
+.quote-row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--ink);padding:4px 0}
+.quote-row.indent{padding-left:12px}
+.quote-row .quote-item-name{flex:1;min-width:0}
+.quote-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
+.quote-total-label{font-size:15.5px;font-weight:700;color:var(--ink)}
+.quote-total-amt{font-size:19px;font-weight:700;color:#0070f3}
+.quote-bank{background:var(--cream);border-radius:9px;padding:12px 14px;margin-top:18px}
+.quote-bank-label{font-size:11px;color:var(--sub)}
+.quote-bank-value{font-size:13.5px;font-weight:700;color:var(--ink);margin-top:4px}
+.quote-extra{font-size:12.5px;color:var(--sub);line-height:1.8;margin-top:16px;text-align:left}
+</style>
+</head>
+<body>
+<div class="page" id="order-page">
+  <div class="brand"><div class="logo">Cafe Saem</div><div class="week" id="week-label"></div></div>
+  <p class="lead-in" id="lead-in">체크한 원두·드립백·더치의 수량을 정하시면 아래에 결제 금액이 자동으로 계산됩니다. 수령방법과 연락처를 입력하고 주문하기를 누르면 접수됩니다.<br>드립백은 벌크(10입)·박스(7입) 두 형태로 주문 가능하며, 원두 가격에 따라 드립백 가격도 함께 조정됩니다.<br>원두를 선택하시면 홀빈(기본) 또는 분쇄(드립용/에스프레소용/모카포트용)로 준비 방식을 고르실 수 있습니다.</p>
+  <div id="catalog"></div>
+  <div class="order-card">
+    <div class="oc-title">주문자 정보</div>
+    <div class="field"><label for="f-name">성함</label><input type="text" id="f-name" placeholder="이름을 입력해 주세요"></div>
+    <div class="saved-note" id="saved-note" style="display:none">이전 주문 정보를 불러왔어요. <a href="#" id="saved-clear">지우기</a></div>
+    <div class="field" id="phone-field" style="display:none"><label for="f-phone">연락처</label><input type="tel" id="f-phone" placeholder="010-0000-0000"></div>
+  </div>
+  <div class="order-card">
+    <div class="oc-title">수령 방법</div>
+    <div class="delivery-options" id="delivery-options">
+      <div class="delivery-opt" data-group="픽업" data-value="픽업">매장픽업</div>
+      <div class="delivery-opt" data-group="택배" data-value="택배">택배</div>
+      <div class="delivery-opt" data-group="기타">기타</div>
+    </div>
+    <div class="sub-options" id="sub-options">
+      <div class="sub-opt" data-value="하심재">하심재</div>
+      <div class="sub-opt" data-value="하의재">하의재</div>
+    </div>
+    <div class="pickup-fields" id="pickup-fields">
+      <div class="field" style="margin-bottom:0"><label for="pickup-date">픽업 예정일</label><div class="date-input-wrap"><input type="date" id="pickup-date"><span class="date-emoji" aria-hidden="true">📅</span></div></div>
+    </div>
+    <div class="recipient-fields" id="recipient-fields">
+      <label class="same-check"><input type="checkbox" id="r-same"> 주문자와 동일 (성함·연락처)</label>
+      <div class="field"><label for="r-name">수령인 성함</label><input type="text" id="r-name" placeholder="받는 분 성함"></div>
+      <div class="field"><label for="r-phone">수령인 연락처</label><input type="tel" id="r-phone" placeholder="010-0000-0000"></div>
+      <div class="field"><label for="r-address">수령인 주소</label><textarea id="r-address" placeholder="배송받으실 주소를 입력해 주세요"></textarea></div>
+      <div class="field" style="margin-bottom:0"><label style="margin-bottom:0">택배비 4,000원이 합계에 자동으로 더해집니다.</label></div>
+    </div>
+  </div>
+  <div class="order-card">
+    <div class="oc-title">현금영수증 · 세금계산서</div>
+    <div class="delivery-options" id="receipt-options">
+      <div class="rc-opt active" data-value="none">필요 없음</div>
+      <div class="rc-opt" data-value="cash">현금영수증</div>
+      <div class="rc-opt" data-value="tax">세금계산서</div>
+    </div>
+    <div class="rc-hint" id="rc-pickup-hint" style="display:none;margin-top:10px">매장 픽업 시 현장에서 현금으로 결제하시면 현금영수증을 바로 발행해 드립니다. 세금계산서가 필요하시면 아래에서 요청해 주세요.</div>
+    <div class="receipt-fields" id="receipt-cash">
+      <div class="receipt-sub" id="receipt-cash-sub">
+        <div class="rc-sub active" data-value="income">소득공제용 (개인)</div>
+        <div class="rc-sub" data-value="expense">지출증빙용 (사업자)</div>
+      </div>
+      <div class="field" style="margin-bottom:0"><label for="rc-cash-number" id="rc-cash-label">휴대폰 번호</label><input type="tel" id="rc-cash-number" inputmode="numeric" placeholder="010-0000-0000"><div class="rc-hint">결제 확인 후 입력하신 번호로 현금영수증을 발행합니다.</div></div>
+    </div>
+    <div class="receipt-fields" id="receipt-tax">
+      <div class="field"><label for="rc-biz-no">사업자등록번호</label><input type="tel" id="rc-biz-no" inputmode="numeric" placeholder="000-00-00000"></div>
+      <div class="field"><label for="rc-biz-name">상호</label><input type="text" id="rc-biz-name" placeholder="사업자등록증의 상호"></div>
+      <div class="field"><label for="rc-ceo">대표자명</label><input type="text" id="rc-ceo" placeholder="대표자 성함"></div>
+      <div class="field" style="margin-bottom:0"><label for="rc-email">세금계산서 받으실 이메일</label><input type="email" id="rc-email" placeholder="example@company.com"><div class="rc-hint">결제 확인 후 전자세금계산서를 이 이메일로 발행합니다. 발행 금액은 주문 합계(부가세 포함)입니다.</div></div>
+    </div>
+  </div>
+  <div class="order-card">
+    <div class="oc-title">기타 요청사항</div>
+    <div class="field" style="margin-bottom:0"><textarea id="f-note" placeholder="전달 시 참고할 내용이 있으면 적어주세요 (선택)"></textarea></div>
+  </div>
+  <div class="error-msg" id="error-msg"></div>
+  <div class="footer-note">주문 확인 후 카카오톡 채널로 안내드립니다.<br>Cafe Saem</div>
+</div>
+
+<div class="summary-bar" id="summary-bar">
+  <div class="total-block"><div class="total-label">합계금액</div><div class="total-amount" id="total-amount">0원</div><div class="discount-note" id="discount-note"></div></div>
+  <button class="submit-btn" id="submit-btn">주문하기</button>
+</div>
+
+<script>
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbx0gNoUn34DhGMbWjIKjsWY6_v9TFq1q1ppRVWs8dWkvXj4MImA5XTHsj8clPr9OMtgqA/exec';
+var ORDER_TYPE = new URLSearchParams(location.search).get('type')==='wholesale'?'wholesale':'retail';
+if(ORDER_TYPE==='wholesale') document.title='café SAEM 원두 주문서 (중도매)';
+var QUOTE_BANK_INFO = '새마을금고 9002-1584-0132-6 (최경민)';
+function fmtWon(n){return Number(n||0).toLocaleString('ko-KR')+'원'}
+function todayISODate(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+// 접수 완료 화면의 견적서 카드 — ops(sales.html)의 "견적서" 이미지 기능과 같은 레이아웃(드립백은
+// 소분류로 묶어 맨 위, 나머지는 그 아래, 택배비는 맨 마지막)을 그대로 따른다 — buildQuoteRows 참고.
+function buildQuoteRows(items){
+  var takbae=items.filter(function(i){return i.name==='택배'});
+  function isDrip(i){return i.category==='드립백'||i.category==='드립백(박스형)'}
+  var drip=items.filter(function(i){return i.name!=='택배'&&isDrip(i)});
+  var rest=items.filter(function(i){return i.name!=='택배'&&!isDrip(i)});
+  var rows=[];
+  if(drip.length){rows.push({type:'header',text:'드립백'});drip.forEach(function(i){rows.push({type:'item',item:i,indent:true})})}
+  rest.forEach(function(i){rows.push({type:'item',item:i})});
+  takbae.forEach(function(i){rows.push({type:'item',item:i})});
+  return rows;
+}
+function quoteItemLine(item){
+  if(item.amount<0) return item.name+' (100g당 '+Math.abs(item.unit_price).toLocaleString()+'원 × '+item.qty+')';
+  var unitW=item.category==='더치원액'?'병':(item.category==='원두'?'봉':'개');
+  var suffix=item.bean_form?(item.bean_form==='분쇄'?' [분쇄·'+(item.grind_type||'드립')+'용]':' [홀빈]'):'';
+  // 원두는 "N봉"만 쓰면 100g 단위 주문이 100g짜리 N봉처럼 읽히므로 총 무게(g/kg)로 표시한다(ops 판매/주문 화면과 같은 표기)
+  var um=String(item.unit||'').match(/^(\d+(?:\.\d+)?)\s*(kg|g)$/i);
+  if(item.category==='원두'&&um){
+    var gm=parseFloat(um[1])*(um[2].toLowerCase()==='kg'?1000:1)*item.qty;
+    return item.name+' '+(gm>=1000?(+(gm/1000).toFixed(2))+'kg':(+gm.toFixed(1))+'g')+suffix+(item.pack_note?' · '+item.pack_note:'');
+  }
+  return item.name+(item.unit?' '+item.unit:'')+' '+item.qty+unitW+suffix;
+}
+function buildQuoteCardHtml(customerName,total,orderItems){
+  var rowsHtml=buildQuoteRows(orderItems).map(function(r){
+    if(r.type==='header') return '<div class="quote-cat">'+r.text+'</div>';
+    return '<div class="quote-row'+(r.indent?' indent':'')+'"><span class="quote-item-name">'+quoteItemLine(r.item).replace(/</g,'&lt;')+'</span><span>'+fmtWon(r.item.amount)+'</span></div>';
+  }).join('');
+  return '<div class="quote-card">'+
+    '<div class="quote-title">Cafe Saem 견적서</div>'+
+    '<hr class="quote-hr">'+
+    '<div class="quote-meta">고객명: '+customerName.replace(/</g,'&lt;')+'</div>'+
+    '<div class="quote-meta">날짜: '+todayISODate()+'</div>'+
+    '<div class="quote-items-head"><span>품목</span><span>금액</span></div>'+
+    '<hr class="quote-hr">'+
+    rowsHtml+
+    '<hr class="quote-hr">'+
+    '<div class="quote-total"><span class="quote-total-label">합계</span><span class="quote-total-amt">'+fmtWon(total)+'</span></div>'+
+    '<div class="quote-bank"><div class="quote-bank-label">무통장 입금 계좌</div><div class="quote-bank-value">'+QUOTE_BANK_INFO+'</div></div>'+
+  '</div>';
+}
+function dripBulkPrice(p){return Math.max(10000,p+2000)}
+function dripBoxPrice(p){return Math.max(11000,p+3000)}
+function wholesaleKgPrice(p){return Math.max(0,p*10-10000)}
+function beanFormats(bean){
+  var f;
+  if(ORDER_TYPE==='wholesale'){
+    f=[{label:'원두',unit:'1kg',price:bean.kgPrice!=null?bean.kgPrice:wholesaleKgPrice(bean.price),opsCategory:'원두'}];
+  } else {
+    f=[{label:'원두',unit:'100g',price:bean.price,opsCategory:'원두'}];
+  }
+  if(!bean.noDrip){
+    f.push({label:'드립백 (벌크 10입)',unit:'10입',price:bean.bulkPrice!=null?bean.bulkPrice:dripBulkPrice(bean.price),opsCategory:'드립백'});
+    f.push({label:'드립백 (박스 7입)',unit:'7입',price:bean.boxPrice!=null?bean.boxPrice:dripBoxPrice(bean.price),opsCategory:'드립백(박스형)'});
+  }
+  return f;
+}
+var CATALOG=[];
+var DELIVERY_FEE=4000;
+// 소매 주문서: 같은 원두(100g 단위)를 1kg 이상 주문하면 그 원두 100g당 1,000원씩 할인(예: 8,000원 원두 1.1kg=77,000원). 여러 원두를 합산하지 않는다(2026-11-25 변경). 중도매는 이미 1kg 단가에 할인이 들어 있어 제외.
+var BULK_DISCOUNT_GRAMS=1000,BULK_DISCOUNT_PER_100G=1000,BULK_DISCOUNT_NAME='원두 1kg 이상 할인';
+var state={qty:{},delivery:null,deliveryGroup:null,expanded:{},beanPrep:{},beanBags:{}};
+function itemKey(cat,name,f){return cat+"___"+name+"___"+f.label+"___"+f.unit}
+function beanKey(cat,name){return cat+"___"+name}
+// 소매 원두(100g 단위): 총량을 여러 봉으로 나눠 봉마다 크기·준비 방식(홀빈/분쇄)을 따로 고른다. 도매·기타 단위는 기존 beanPrep(주문 1건 = 1준비방식).
+function usesBags(format){return ORDER_TYPE!=='wholesale'&&format.opsCategory==='원두'&&format.unit==='100g'}
+function getBags(key,qty){
+  var b=state.beanBags[key];
+  if(!b){var p=state.beanPrep[key]||{form:'홀빈',grind:null};b=state.beanBags[key]=[{units:qty,form:p.form,grind:p.grind}];}
+  return b;
+}
+function prepButtonsHtml(attrForm,attrGrind,extra,prep){
+  return '<div class="prep-group">'+
+      '<button type="button" class="prep-opt '+(prep.form==='홀빈'?'active':'')+'" '+attrForm+'="홀빈" '+extra+'>홀빈</button>'+
+      '<button type="button" class="prep-opt '+(prep.form==='분쇄'?'active':'')+'" '+attrForm+'="분쇄" '+extra+'>분쇄</button>'+
+    '</div>'+
+    (prep.form==='분쇄'?'<div class="prep-group">'+
+      '<button type="button" class="prep-opt '+((prep.grind||'드립')==='드립'?'active':'')+'" '+attrGrind+'="드립" '+extra+'>드립용</button>'+
+      '<button type="button" class="prep-opt '+(prep.grind==='에스프레소'?'active':'')+'" '+attrGrind+'="에스프레소" '+extra+'>에스프레소용</button>'+
+      '<button type="button" class="prep-opt '+(prep.grind==='모카포트'?'active':'')+'" '+attrGrind+'="모카포트" '+extra+'>모카포트용</button>'+
+    '</div>':'');
+}
+function bagBlockHtml(key,qty){
+  var bags=getBags(key,qty);
+  var addBtn=(qty>=2&&bags.length<qty)?'<button type="button" class="bag-add" data-bag-add="1" data-bag-key="'+key+'">＋ 봉 나누기 (봉마다 다른 준비 방식)</button>':'';
+  if(bags.length===1){
+    return '<div class="prep-block"><div class="prep-label">준비 방식</div>'+
+      prepButtonsHtml('data-bag-form','data-bag-grind','data-bag-key="'+key+'" data-bag-idx="0"',bags[0])+
+      (addBtn?'<div style="margin-top:8px">'+addBtn+'</div>':'')+'</div>';
+  }
+  var h='<div class="prep-block"><div class="prep-label">봉 구성 · 총 '+(qty*100)+'g를 '+bags.length+'봉으로 나눔</div>';
+  bags.forEach(function(b,idx){
+    var maxU=qty-(bags.length-1),opts='';
+    for(var u=1;u<=maxU;u++) opts+='<option value="'+u+'"'+(u===b.units?' selected':'')+'>'+(u*100)+'g</option>';
+    h+='<div class="bag-card"><div class="bag-head"><span>봉 '+(idx+1)+'</span>'+
+      '<select data-bag-size="1" data-bag-key="'+key+'" data-bag-idx="'+idx+'">'+opts+'</select><span class="sp"></span>'+
+      '<button type="button" class="bag-del" data-bag-del="1" data-bag-key="'+key+'" data-bag-idx="'+idx+'">삭제</button></div>'+
+      prepButtonsHtml('data-bag-form','data-bag-grind','data-bag-key="'+key+'" data-bag-idx="'+idx+'"',b)+'</div>';
+  });
+  return h+addBtn+'</div>';
+}
+// 봉 크기를 바꾸면 나머지 봉이 총량(qty)에 맞게 뒤쪽부터 늘거나 줄어든다(각 봉 최소 100g)
+function setBagSize(bags,idx,v,qty){
+  bags[idx].units=v;
+  var sum=0;bags.forEach(function(b){sum+=b.units});
+  var diff=qty-sum;
+  for(var k=bags.length-1;k>=0&&diff!==0;k--){
+    if(k===idx) continue;
+    if(diff>0){bags[k].units+=diff;diff=0;}
+    else{var take=Math.min(-diff,bags[k].units-1);bags[k].units-=take;diff+=take;}
+  }
+}
+function removeBag(bags,idx){
+  var target=idx>0?idx-1:1;
+  bags[target].units+=bags[idx].units;
+  bags.splice(idx,1);
+}
+function addBag(bags){
+  var src=0;bags.forEach(function(b,i){if(b.units>bags[src].units) src=i});
+  if(bags[src].units<2) return;
+  bags[src].units-=1;
+  bags.splice(src+1,0,{units:1,form:bags[src].form,grind:bags[src].grind});
+}
+function renderCatalog(){
+  var root=document.getElementById('catalog');
+  root.innerHTML=CATALOG.map(function(group){
+    return '<div class="section-block"><h2 class="cat-title">'+group.category+'</h2><div class="card">'+
+      group.items.map(function(bean){
+        var formats=bean.formatsOverride||beanFormats(bean);
+        var bKey=beanKey(group.category,bean.name);
+        var expanded=!!state.expanded[bKey];
+        var selQty=0,selAmount=0;
+        formats.forEach(function(format){
+          var key=itemKey(group.category,bean.name,format);
+          var qty=state.qty[key]||0;
+          selQty+=qty;selAmount+=qty*format.price;
+        });
+        return '<div class="bean-block'+(expanded?' expanded':'')+'"><div class="bean-header" data-bean-key="'+bKey+'"><div class="item-name-row"><span class="chevron">'+(expanded?'▾':'▸')+'</span><span class="item-name">'+bean.name+'</span>'+
+          (bean.tag?'<span class="item-tag-new">'+bean.tag+'</span>':'')+
+          (selQty>0?'<span class="sel-badge">'+selQty+'개 · '+selAmount.toLocaleString()+'원</span>':'')+
+          '</div><div class="item-note">'+bean.note+'</div>'+
+          (bean.ratings?'<div class="item-ratings">'+bean.ratings.join('<br>')+'</div>':'')+'</div>'+
+          (expanded?formats.map(function(format){
+            var key=itemKey(group.category,bean.name,format);
+            var qty=state.qty[key]||0;
+            var row='<div class="item-row '+(qty>0?'selected':'')+'" data-key="'+key+'">'+
+              '<div class="item-main"><div class="format-label">'+format.label+'</div>'+
+              '<div class="item-price"><b>'+format.price.toLocaleString()+'원</b> / '+format.unit+'</div></div>'+
+              '<div class="stepper"><button type="button" data-action="dec" data-key="'+key+'">−</button>'+
+              '<span class="qty">'+qty+'</span><button type="button" data-action="inc" data-key="'+key+'">+</button></div></div>';
+            if(format.label==='원두'&&qty>0){
+              if(usesBags(format)){
+                row+=bagBlockHtml(key,qty);
+              } else {
+                var prep=state.beanPrep[key]||{form:'홀빈',grind:null};
+                row+='<div class="prep-block"><div class="prep-label">준비 방식</div>'+
+                  prepButtonsHtml('data-prep-form','data-prep-grind','data-prep-key="'+key+'"',prep)+'</div>';
+              }
+            }
+            return row;
+          }).join(''):'')+'</div>';
+      }).join('')+'</div></div>';
+  }).join('');
+}
+function findItem(key){
+  for(var i=0;i<CATALOG.length;i++){
+    var group=CATALOG[i];
+    for(var j=0;j<group.items.length;j++){
+      var bean=group.items[j];
+      var formats=bean.formatsOverride||beanFormats(bean);
+      for(var k=0;k<formats.length;k++){
+        if(itemKey(group.category,bean.name,formats[k])===key) return {group:group,bean:bean,format:formats[k]};
+      }
+    }
+  }
+  return null;
+}
+function changeQty(key,delta){
+  var cur=state.qty[key]||0;
+  var next=Math.max(0,cur+delta);
+  if(next===0){delete state.qty[key];delete state.beanPrep[key];delete state.beanBags[key];}
+  else{
+    state.qty[key]=next;
+    var bags=state.beanBags[key];
+    if(bags){ // 총량이 바뀌면 마지막 봉부터 늘리거나 줄인다
+      var diff=next-cur;
+      if(diff>0) bags[bags.length-1].units+=diff;
+      else{var rem=-diff;while(rem>0&&bags.length){var lb=bags[bags.length-1];if(lb.units>rem){lb.units-=rem;rem=0;}else{rem-=lb.units;bags.pop();}}}
+    }
+  }
+  renderCatalog();updateTotal();
+}
+function selectedItems(){
+  return Object.keys(state.qty).map(function(key){
+    var found=findItem(key);
+    return {key:key,qty:state.qty[key],group:found.group,bean:found.bean,format:found.format};
+  });
+}
+function itemsTotal(){return selectedItems().reduce(function(sum,s){return sum+s.format.price*s.qty},0)}
+// 원두별(품명별) 주문 총 g — 1kg 이상 할인은 "같은 원두"를 1kg 이상 담았을 때만 적용한다(여러 원두 합산 아님).
+function beanGramsByName(){var by={};selectedItems().forEach(function(s){
+  if(s.format.opsCategory!=='원두') return;
+  var m=String(s.format.unit||'').match(/^(\d+(?:\.\d+)?)\s*(kg|g)$/i);
+  if(!m) return;
+  by[s.bean.name]=(by[s.bean.name]||0)+parseFloat(m[1])*(m[2].toLowerCase()==='kg'?1000:1)*s.qty;
+});return by}
+function beanGrams(){var by=beanGramsByName();return Object.keys(by).reduce(function(a,k){return a+by[k]},0)}
+// 1kg 이상 담은 원두별 할인 줄 [{name, grams, units, amount}]
+function bulkDiscountLines(){
+  if(ORDER_TYPE==='wholesale') return [];
+  var by=beanGramsByName();
+  return Object.keys(by).filter(function(n){return by[n]>=BULK_DISCOUNT_GRAMS}).map(function(n){
+    var units=Math.round(by[n]/100);
+    return {name:n,grams:by[n],units:units,amount:units*BULK_DISCOUNT_PER_100G};
+  });
+}
+function bulkDiscount(){return bulkDiscountLines().reduce(function(a,l){return a+l.amount},0)}
+function grandTotal(){var t=itemsTotal()-bulkDiscount();if(state.delivery==="택배") t+=DELIVERY_FEE;return t}
+function updateTotal(){
+  document.getElementById('total-amount').textContent=grandTotal().toLocaleString()+'원';
+  var dn=document.getElementById('discount-note');
+  if(!dn) return;
+  if(ORDER_TYPE==='wholesale'){dn.textContent='';return;}
+  var by=beanGramsByName(),top=Object.keys(by).reduce(function(a,k){return by[k]>a?by[k]:a},0);
+  if(bulkDiscount()>0){dn.textContent='같은 원두 1kg 이상 — 100g당 '+BULK_DISCOUNT_PER_100G.toLocaleString()+'원 할인 적용 (−'+bulkDiscount().toLocaleString()+'원)';dn.className='discount-note on';}
+  else{dn.textContent='같은 원두 1kg 이상 주문 시 100g당 '+BULK_DISCOUNT_PER_100G.toLocaleString()+'원 할인'+(top>0?' (한 원두 최대 '+top.toLocaleString()+'g)':'');dn.className='discount-note';}
+}
+document.getElementById('catalog').addEventListener('change',function(e){
+  var sel=e.target.closest('select[data-bag-size]');
+  if(!sel) return;
+  var sk=sel.dataset.bagKey;
+  setBagSize(getBags(sk,state.qty[sk]),parseInt(sel.dataset.bagIdx,10),parseInt(sel.value,10),state.qty[sk]);
+  renderCatalog();
+});
+document.getElementById('catalog').addEventListener('click',function(e){
+  var btn=e.target.closest('button[data-action]');
+  if(btn){changeQty(btn.dataset.key,btn.dataset.action==='inc'?1:-1);return;}
+  var bagAdd=e.target.closest('button[data-bag-add]');
+  if(bagAdd){var ak=bagAdd.dataset.bagKey;addBag(getBags(ak,state.qty[ak]));renderCatalog();return;}
+  var bagDel=e.target.closest('button[data-bag-del]');
+  if(bagDel){var dk=bagDel.dataset.bagKey;removeBag(getBags(dk,state.qty[dk]),parseInt(bagDel.dataset.bagIdx,10));renderCatalog();return;}
+  var bagForm=e.target.closest('button[data-bag-form]');
+  if(bagForm){
+    var fk=bagForm.dataset.bagKey,fb=getBags(fk,state.qty[fk])[parseInt(bagForm.dataset.bagIdx,10)];
+    fb.form=bagForm.dataset.bagForm;fb.grind=fb.form==='분쇄'?(fb.grind||'드립'):null;
+    renderCatalog();return;
+  }
+  var bagGrind=e.target.closest('button[data-bag-grind]');
+  if(bagGrind){
+    var gk2=bagGrind.dataset.bagKey,gb=getBags(gk2,state.qty[gk2])[parseInt(bagGrind.dataset.bagIdx,10)];
+    gb.form='분쇄';gb.grind=bagGrind.dataset.bagGrind;
+    renderCatalog();return;
+  }
+  var prepFormBtn=e.target.closest('button[data-prep-form]');
+  if(prepFormBtn){
+    var pk=prepFormBtn.dataset.prepKey;
+    var curPrep=state.beanPrep[pk]||{form:'홀빈',grind:null};
+    var newForm=prepFormBtn.dataset.prepForm;
+    state.beanPrep[pk]={form:newForm,grind:newForm==='분쇄'?(curPrep.grind||'드립'):null};
+    renderCatalog();
+    return;
+  }
+  var prepGrindBtn=e.target.closest('button[data-prep-grind]');
+  if(prepGrindBtn){
+    var gk=prepGrindBtn.dataset.prepKey;
+    state.beanPrep[gk]={form:'분쇄',grind:prepGrindBtn.dataset.prepGrind};
+    renderCatalog();
+    return;
+  }
+  var header=e.target.closest('.bean-header');
+  if(header){
+    var bKey=header.dataset.beanKey;
+    state.expanded[bKey]=!state.expanded[bKey];
+    renderCatalog();
+  }
+});
+// 재주문 편의 — 접수가 끝나면 성함·연락처·수령인·주소를 이 기기(브라우저)에만 저장해 두었다가 다음 주문 때 채워 준다.
+// 서버로 보내거나 조회하지 않는다. 저장소가 막힌 환경(시크릿 모드·샌드박스)이면 조용히 건너뛴다.
+var PROFILE_KEY='cafesaem_order_profile_v1';
+function loadProfile(){try{return JSON.parse(window.localStorage.getItem(PROFILE_KEY)||'null')}catch(e){return null}}
+function saveProfile(p){try{window.localStorage.setItem(PROFILE_KEY,JSON.stringify(p))}catch(e){}}
+function clearProfile(){try{window.localStorage.removeItem(PROFILE_KEY)}catch(e){}}
+function syncSameRecipient(){
+  var same=document.getElementById('r-same').checked;
+  var rn=document.getElementById('r-name'),rp=document.getElementById('r-phone');
+  if(same){rn.value=document.getElementById('f-name').value;rp.value=document.getElementById('f-phone').value;}
+  rn.readOnly=same;rp.readOnly=same;
+}
+document.getElementById('r-same').addEventListener('change',syncSameRecipient);
+document.getElementById('f-name').addEventListener('input',syncSameRecipient);
+document.getElementById('f-phone').addEventListener('input',syncSameRecipient);
+(function restoreProfile(){
+  var p=loadProfile();
+  if(!p) return;
+  var set=function(id,v){if(v) document.getElementById(id).value=v};
+  set('f-name',p.name);set('f-phone',p.phone);set('r-name',p.rName);set('r-phone',p.rPhone);set('r-address',p.rAddress);
+  document.getElementById('r-same').checked=!!p.same;
+  syncSameRecipient();
+  document.getElementById('saved-note').style.display='block';
+})();
+document.getElementById('saved-clear').addEventListener('click',function(e){
+  e.preventDefault();
+  clearProfile();
+  ['f-name','f-phone','r-name','r-phone','r-address'].forEach(function(id){document.getElementById(id).value=''});
+  document.getElementById('r-same').checked=false;syncSameRecipient();
+  document.getElementById('saved-note').style.display='none';
+});
+function applyDeliveryUI(){
+  document.getElementById('recipient-fields').classList.toggle('show',state.delivery==='택배');
+  document.getElementById('pickup-fields').classList.toggle('show',state.delivery==='픽업');
+  document.getElementById('phone-field').style.display=(state.delivery==='픽업'||state.delivery==='택배')?'block':'none';
+  if(typeof applyReceiptVisibility==='function') applyReceiptVisibility();
+  updateTotal();
+}
+document.getElementById('delivery-options').addEventListener('click',function(e){
+  var opt=e.target.closest('.delivery-opt');
+  if(!opt) return;
+  var group=opt.dataset.group;
+  state.deliveryGroup=group;
+  document.querySelectorAll('.delivery-opt').forEach(function(el){el.classList.toggle('active',el===opt)});
+  if(group==='기타'){
+    state.delivery=null;
+    document.getElementById('sub-options').classList.add('show');
+    document.querySelectorAll('.sub-opt').forEach(function(el){el.classList.remove('active')});
+  } else {
+    state.delivery=opt.dataset.value;
+    document.getElementById('sub-options').classList.remove('show');
+  }
+  applyDeliveryUI();
+});
+document.getElementById('sub-options').addEventListener('click',function(e){
+  var opt=e.target.closest('.sub-opt');
+  if(!opt) return;
+  state.delivery=opt.dataset.value;
+  document.querySelectorAll('.sub-opt').forEach(function(el){el.classList.toggle('active',el===opt)});
+  applyDeliveryUI();
+});
+function showError(msg){var el=document.getElementById('error-msg');el.textContent=msg;el.classList.add('show')}
+function clearError(){document.getElementById('error-msg').classList.remove('show')}
+
+// ===== 현금영수증 · 세금계산서 요청 (2026-11-25) =====
+var receiptState={type:'none',purpose:'income'};
+function digitsOnly(v){return String(v||'').replace(/\D/g,'')}
+function validBizNo(v){
+  var d=digitsOnly(v);if(d.length!==10) return false;
+  var w=[1,3,7,1,3,7,1,3,5],sum=0,i;
+  for(i=0;i<9;i++) sum+=parseInt(d.charAt(i),10)*w[i];
+  sum+=Math.floor(parseInt(d.charAt(8),10)*5/10);
+  return (10-(sum%10))%10===parseInt(d.charAt(9),10);
+}
+function fmtBizNo(v){var d=digitsOnly(v);return d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5)}
+function validMobile(v){return /^01[016789]\d{7,8}$/.test(digitsOnly(v))}
+// 매장 픽업은 현장 POS 결제 때 현금영수증을 바로 발행하므로 주문서에서는 현금영수증 옵션을 숨긴다(POS 매출과 이중 집계 방지)
+function applyReceiptVisibility(){
+  var pickup=state.delivery==='픽업';
+  var cashBtn=document.querySelector('.rc-opt[data-value="cash"]');
+  if(cashBtn) cashBtn.style.display=pickup?'none':'';
+  document.getElementById('rc-pickup-hint').style.display=pickup?'block':'none';
+  if(pickup&&receiptState.type==='cash'){
+    receiptState.type='none';
+    document.querySelectorAll('.rc-opt').forEach(function(el){el.classList.toggle('active',el.dataset.value==='none')});
+    applyReceiptUI();
+  }
+}
+function applyReceiptUI(){
+  document.getElementById('receipt-cash').classList.toggle('show',receiptState.type==='cash');
+  document.getElementById('receipt-tax').classList.toggle('show',receiptState.type==='tax');
+  var biz=receiptState.purpose==='expense';
+  document.getElementById('rc-cash-label').textContent=biz?'사업자등록번호':'휴대폰 번호';
+  document.getElementById('rc-cash-number').placeholder=biz?'000-00-00000':'010-0000-0000';
+}
+document.getElementById('receipt-options').addEventListener('click',function(e){
+  var opt=e.target.closest('.rc-opt');if(!opt) return;
+  receiptState.type=opt.dataset.value;
+  document.querySelectorAll('.rc-opt').forEach(function(el){el.classList.toggle('active',el===opt)});
+  applyReceiptUI();
+});
+document.getElementById('receipt-cash-sub').addEventListener('click',function(e){
+  var opt=e.target.closest('.rc-sub');if(!opt) return;
+  receiptState.purpose=opt.dataset.value;
+  document.querySelectorAll('.rc-sub').forEach(function(el){el.classList.toggle('active',el===opt)});
+  document.getElementById('rc-cash-number').value='';
+  applyReceiptUI();
+});
+// 검증 후 주문에 실을 객체를 돌려준다. 오류면 {error:'메시지'}, 요청 없음이면 null.
+function collectReceipt(){
+  if(receiptState.type==='cash'&&state.delivery!=='픽업'){
+    var n=document.getElementById('rc-cash-number').value.trim();
+    if(receiptState.purpose==='expense'){
+      if(!validBizNo(n)) return {error:'현금영수증(지출증빙)용 사업자등록번호를 정확히 입력해 주세요. (숫자 10자리)'};
+      return {type:'cash',purpose:'expense',number:fmtBizNo(n)};
+    }
+    if(!validMobile(n)) return {error:'현금영수증(소득공제)용 휴대폰 번호를 정확히 입력해 주세요.'};
+    return {type:'cash',purpose:'income',number:digitsOnly(n)};
+  }
+  if(receiptState.type==='tax'){
+    var biz=document.getElementById('rc-biz-no').value.trim();
+    var bname=document.getElementById('rc-biz-name').value.trim();
+    var ceo=document.getElementById('rc-ceo').value.trim();
+    var email=document.getElementById('rc-email').value.trim();
+    if(!validBizNo(biz)) return {error:'세금계산서용 사업자등록번호를 정확히 입력해 주세요. (숫자 10자리)'};
+    if(!bname) return {error:'세금계산서용 상호를 입력해 주세요.'};
+    if(!ceo) return {error:'세금계산서용 대표자명을 입력해 주세요.'};
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return {error:'세금계산서를 받으실 이메일을 정확히 입력해 주세요.'};
+    return {type:'tax',number:fmtBizNo(biz),biz_name:bname,ceo:ceo,email:email};
+  }
+  return null;
+}
+function receiptLabel(r){
+  if(!r) return '';
+  if(r.type==='cash') return '현금영수증 ('+(r.purpose==='expense'?'지출증빙':'소득공제')+')';
+  return '세금계산서';
+}
+
+document.getElementById('submit-btn').addEventListener('click',function(){
+  clearError();
+  var items=selectedItems();
+  var name=document.getElementById('f-name').value.trim();
+  var phone=document.getElementById('f-phone').value.trim();
+  var note=document.getElementById('f-note').value.trim();
+  if(items.length===0) return showError('주문하실 상품을 1개 이상 선택해 주세요.');
+  if(!name) return showError('주문자 성함을 입력해 주세요.');
+  if(!state.deliveryGroup) return showError('수령 방법을 선택해 주세요.');
+  if(state.deliveryGroup==='기타' && !state.delivery) return showError('하심재/하의재 중 하나를 선택해 주세요.');
+  var needsPhone=state.delivery==='픽업'||state.delivery==='택배';
+  if(needsPhone && !phone) return showError('주문자 연락처를 입력해 주세요.');
+  var pickupDate='';
+  if(state.delivery==='픽업'){
+    pickupDate=document.getElementById('pickup-date').value;
+    if(!pickupDate) return showError('픽업 예정일을 선택해 주세요.');
+  } else if(state.delivery==='하심재'||state.delivery==='하의재'){
+    pickupDate=getWeekSundayISO();
+  }
+  var rName='',rPhone='',rAddress='';
+  if(state.delivery==='택배'){
+    rName=document.getElementById('r-name').value.trim();
+    rPhone=document.getElementById('r-phone').value.trim();
+    rAddress=document.getElementById('r-address').value.trim();
+    if(!rName) return showError('택배 수령인 성함을 입력해 주세요.');
+    if(!rPhone) return showError('택배 수령인 연락처를 입력해 주세요.');
+    if(!rAddress) return showError('택배 받으실 주소를 입력해 주세요.');
+  }
+  var receipt=collectReceipt();
+  if(receipt&&receipt.error) return showError(receipt.error);
+  var orderItems=[];
+  items.forEach(function(s){
+    var base={category:s.format.opsCategory,name:s.bean.name,spec:s.format.unit,unit:s.format.unit,unit_price:s.format.price,format:s.format.label};
+    if(usesBags(s.format)){
+      // 같은 크기·같은 준비 방식인 봉은 한 줄로 묶고(예: 200g × 2봉), 다르면 줄을 나눈다
+      var groups=[],idxOf={};
+      getBags(s.key,s.qty).forEach(function(b){
+        var g=b.form==='분쇄'?(b.grind||'드립'):'';
+        var k=b.units+'|'+b.form+'|'+g;
+        if(idxOf[k]===undefined){idxOf[k]=groups.length;groups.push({units:b.units,form:b.form,grind:g||null,count:0});}
+        groups[idxOf[k]].count++;
+      });
+      groups.forEach(function(g){
+        var it=Object.assign({},base,{qty:g.units*g.count,amount:s.format.price*g.units*g.count,bean_form:g.form,grind_type:g.grind});
+        if(g.count>1) it.pack_note=(g.units*100)+'g × '+g.count+'봉';
+        orderItems.push(it);
+      });
+    } else {
+      var item=Object.assign({},base,{qty:s.qty,amount:s.format.price*s.qty});
+      if(s.format.opsCategory==='원두'){
+        var prep=state.beanPrep[s.key]||{form:'홀빈',grind:null};
+        item.bean_form=prep.form;
+        item.grind_type=prep.form==='분쇄'?(prep.grind||'드립'):null;
+      }
+      orderItems.push(item);
+    }
+  });
+  bulkDiscountLines().forEach(function(l){orderItems.push({category:'원두',name:BULK_DISCOUNT_NAME+' · '+l.name,spec:null,unit:null,qty:l.units,unit_price:-BULK_DISCOUNT_PER_100G,amount:-l.amount});});
+  if(state.delivery==='택배') orderItems.push({category:'기타',name:'택배',spec:null,unit:null,qty:1,unit_price:DELIVERY_FEE,amount:DELIVERY_FEE});
+  var total=grandTotal();
+  var orderData={customer_name:name,customer_phone:phone,delivery_method:state.delivery,recipient_name:rName,recipient_phone:rPhone,recipient_address:rAddress,pickup_date:pickupDate,items:orderItems,total:total,order_type:ORDER_TYPE,note:note,receipt:receipt};
+  // 네트워크 오류 후 "다시 시도"로 같은 주문을 또 보내도 서버가 한 번만 기록하도록 주문ID를 붙인다.
+  // 내용이 바뀌면 새 주문으로 보고 새 ID를 만든다(바뀐 주문이 중복으로 걸러지지 않게).
+  var orderSig=JSON.stringify(orderData);
+  if(orderSig!==window.__orderSig){window.__orderSig=orderSig;window.__orderId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);}
+  orderData.order_id=window.__orderId;
+
+  var btn=document.getElementById('submit-btn');
+  btn.disabled=true;btn.textContent='접수 중...';
+  fetch(EXEC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(orderData)})
+    .then(function(r){return r.json()})
+    .then(function(res){
+      if(res.ok){
+        // 이번 주문에 입력한 항목만 덮어쓴다(픽업 주문이 예전에 저장된 택배 주소를 지우지 않게)
+        var prof=loadProfile()||{};
+        prof.name=name;if(phone) prof.phone=phone;
+        if(state.delivery==='택배'){prof.rName=rName;prof.rPhone=rPhone;prof.rAddress=rAddress;prof.same=document.getElementById('r-same').checked;}
+        saveProfile(prof);
+        var extraLines=[];
+        if(pickupDate) extraLines.push((state.delivery==='픽업'?'픽업 예정일: ':'배송 예정일: ')+pickupDate);
+        if(note) extraLines.push('요청사항: '+note.replace(/</g,'&lt;'));
+        if(receipt) extraLines.push('증빙 요청: '+receiptLabel(receipt)+' (결제 확인 후 발행)');
+        var extraHtml=extraLines.length?'<div class="quote-extra">'+extraLines.join('<br>')+'</div>':'';
+        document.body.innerHTML='<div class="success-screen"><div class="check">✅</div><h1>주문이 접수되었습니다</h1>'+
+          '<p>'+name+'님, 주문 확인 후 카카오톡 채널로 안내드릴게요.</p>'+
+          buildQuoteCardHtml(name,total,orderItems)+extraHtml+'</div>';
+      } else {
+        showError('주문 접수 중 오류가 발생했습니다. 다시 시도해 주세요.');
+        btn.disabled=false;btn.textContent='주문하기';
+      }
+    })
+    .catch(function(){
+      showError('네트워크 오류로 접수하지 못했습니다. 다시 시도해 주세요.');
+      btn.disabled=false;btn.textContent='주문하기';
+    });
+});
+
+function setWeekLabel(){
+  var now=new Date();var day=now.getDay();
+  var monday=new Date(now);monday.setDate(now.getDate()-((day+6)%7));
+  var sunday=new Date(monday);sunday.setDate(monday.getDate()+6);
+  function fmt(d){return (d.getMonth()+1)+'.'+d.getDate()}
+  var suffix=ORDER_TYPE==='wholesale'?' 이번주 원두 주문 (중도매)':' 이번주 원두 주문';
+  document.getElementById('week-label').textContent=fmt(monday)+' ~ '+fmt(sunday)+suffix;
+}
+function getWeekSundayISO(){
+  var now=new Date();var day=now.getDay();
+  var monday=new Date(now);monday.setDate(now.getDate()-((day+6)%7));
+  var sunday=new Date(monday);sunday.setDate(monday.getDate()+6);
+  return sunday.getFullYear()+'-'+String(sunday.getMonth()+1).padStart(2,'0')+'-'+String(sunday.getDate()).padStart(2,'0');
+}
+function applyOrderTypeUI(){
+  if(ORDER_TYPE==='wholesale'){
+    document.getElementById('lead-in').innerHTML='<b>중도매용 주문서입니다.</b> 원두는 1kg 단위로 주문하실 수 있습니다.<br>체크한 원두·드립백·더치의 수량을 정하시면 아래에 결제 금액이 자동으로 계산됩니다. 수령방법과 연락처를 입력하고 주문하기를 누르면 접수됩니다.<br>드립백·더치원액은 소매 주문과 동일하게 100g 기준 가격이 적용됩니다.<br>원두를 선택하시면 홀빈(기본) 또는 분쇄(드립용/에스프레소용/모카포트용)로 준비 방식을 고르실 수 있습니다.';
+  }
+}
+function setPickupDateMin(){
+  var now=new Date();
+  var iso=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  document.getElementById('pickup-date').min=iso;
+}
+// 상품 목록은 ops가 Apps Script에 반영해 둔 최신 값을 받아 온다. 못 받으면 옛 가격을 보여주지 않고 다시 시도하게 한다.
+function loadCatalog(){
+  var root=document.getElementById('catalog'),btn=document.getElementById('submit-btn');
+  btn.disabled=true;
+  root.innerHTML='<p style="text-align:center;color:var(--sub);padding:32px 0">상품 목록을 불러오는 중입니다…</p>';
+  fetch(EXEC_URL+'?format=json')
+    .then(function(r){return r.json()})
+    .then(function(c){
+      if(!Array.isArray(c)||!c.length) throw new Error('empty');
+      CATALOG=c;renderCatalog();updateTotal();btn.disabled=false;
+    })
+    .catch(function(){
+      root.innerHTML='<div style="text-align:center;padding:32px 0"><p>상품 목록을 불러오지 못했습니다.</p><button type="button" class="submit-btn" id="reload-btn">다시 불러오기</button></div>';
+      document.getElementById('reload-btn').addEventListener('click',loadCatalog);
+    });
+}
+setWeekLabel();applyOrderTypeUI();setPickupDateMin();loadCatalog();
+</script>
+</body>
+</html>
