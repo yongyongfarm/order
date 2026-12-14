@@ -127,6 +127,7 @@
          font-weight: 700; padding: 0 10px; white-space: nowrap; }
   .add:hover { background: #eef2ff; }
   .add.done { background: var(--blue); color: #fff; }
+  .add.soldout, .act button.soldout { flex: 1; background: #f5f5f5; color: #c62828; border-color: #e0e0e0; cursor: not-allowed; }
   .empty { text-align: center; color: var(--text-3); padding: 60px 0; font-size: 14px; }
 
   /* 하단 장바구니 바 */
@@ -318,7 +319,7 @@ sortProducts();
 var cart = load(CART_KEY, {});
 function stepOf(p) { return (p && p.detail && p.detail.step) || 1; }   // 박스 단위 상품(탄산수 20개 등)
 function roundStep(id, q) { var s = stepOf(byId[id]); return Math.ceil(q / s) * s; }
-Object.keys(cart).forEach(function (id) { if (!byId[id]) delete cart[id]; else cart[id] = roundStep(id, cart[id]); });
+Object.keys(cart).forEach(function (id) { if (!byId[id] || byId[id].soldout) delete cart[id]; else cart[id] = roundStep(id, cart[id]); });  // 품절 상품은 장바구니에서 뺀다
 var draft = {};            // 아직 담지 않은 카드의 수량
 var firstTab = DATA.products.some(function (p) { return p.mine; }) ? '__mine' : '__all';
 var state = { cat: firstTab, q: '' };
@@ -407,14 +408,15 @@ function cardHtml(p) {
     '<div class="price">' + priceHtml(p.price) + '</div>' +
     '<div class="price-sub">' + L('1', 'per 1 ') + esc(punit(p)) + ' · ' + ptax(p) + (st > 1 ? ' · <b style="color:var(--blue)">' + L(st + esc(p.unit) + '(1박스) 단위', 'in steps of ' + st) + '</b>' : '') + '</div>' +
     stockHtml(p) +
+    (p.soldout ? '<div class="buy"><button class="add soldout" disabled>' + L('품절 · 주문 불가', 'Sold out') + '</button></div></div>' :
     '<div class="buy">' +
       '<div class="stepper"><button data-act="minus" ' + (qty <= (inCart ? 0 : st) ? 'disabled' : '') + '>−</button>' +
       '<input data-act="qty" type="number" inputmode="numeric" min="0" step="' + st + '" value="' + qty + '"><button data-act="plus">+</button></div>' +
       '<button class="add' + (inCart ? ' done' : '') + '" data-act="add">' + (inCart ? L('담김 ✓', 'Added ✓') : L('담기', 'Add')) + '</button>' +
-    '</div></div>';
+    '</div></div>');
 }
 function stockHtml(p) {
-  if (!DATA.stock || !(p.name in DATA.stock.items)) return '';
+  if (!DATA.stock || !(p.name in DATA.stock.items)) return p.soldout ? '<div><span class="stock out">' + L('품절 · 재고 0', 'Out of stock') + '</span></div>' : '';  // 거래처에게는 품절(재고 0)만 보인다
   var n = DATA.stock.items[p.name];
   return '<div><span class="stock' + (n <= 0 ? ' out' : n < 20 ? ' low' : '') + '">' + (n <= 0 ? '품절 · 재고 0' : '재고 ' + n.toLocaleString() + (n < 20 ? ' (소량)' : '')) + '</span></div>';
 }
@@ -437,6 +439,7 @@ function refreshCard(id) {
   if (el) el.outerHTML = cardHtml(byId[id]);
 }
 function setCart(id, qty) {
+  if (byId[id] && byId[id].soldout && qty > 0) { toast(L('품절된 상품이라 주문할 수 없습니다', 'This item is sold out')); return; }
   qty = roundStep(id, Math.max(0, Math.min(999, Math.floor(qty) || 0)));
   if (qty > 0) cart[id] = qty; else delete cart[id];
   save(CART_KEY, cart); refreshCard(id); renderCart();
@@ -467,6 +470,7 @@ function openDetail(p) {
       if (e.target === pop || e.target.closest('.x')) { pop.classList.remove('open'); return; }
       var a = e.target.closest('[data-dact]'); if (!a) return;
       var id = pop.dataset.id;
+      if (byId[id].soldout) return;
       if (cart[id] > 0) { pop.classList.remove('open'); openCart(); return; }
       setCart(id, draft[id] || stepOf(byId[id])); delete draft[id]; toast(L('장바구니에 담았습니다', 'Added to cart')); pop.classList.remove('open');  // 담으면 팝업 닫고 목록으로
     });
@@ -489,7 +493,8 @@ function openDetail(p) {
     '<p class="desc">' + esc(en ? en.desc || '' : d.desc || '') + '</p>' +
     (en ? (en.info ? '<p class="binfo"><b>' + esc(en.brand) + '</b> — ' + esc(en.info) + '</p>' : '')
         : d.brandInfo ? '<p class="binfo"><b>' + esc(d.brand) + '</b> — ' + esc(d.brandInfo) + '</p>' : '') +
-    '<div class="act"><button data-dact="add" class="' + (inCart ? 'done' : '') + '">' + (inCart ? L('장바구니에 담김 ✓ (' + cart[p.id] + '개) · 장바구니 보기', 'In cart ✓ (' + cart[p.id] + ') · View cart') : L('장바구니 담기', 'Add to cart')) + '</button></div>' +
+    (p.soldout ? '<div class="act"><button class="soldout" disabled>' + L('품절 · 재고 0 (주문 불가)', 'Sold out') + '</button></div>' :
+    '<div class="act"><button data-dact="add" class="' + (inCart ? 'done' : '') + '">' + (inCart ? L('장바구니에 담김 ✓ (' + cart[p.id] + '개) · 장바구니 보기', 'In cart ✓ (' + cart[p.id] + ') · View cart') : L('장바구니 담기', 'Add to cart')) + '</button></div>') +
     '<div class="src">' + L('상품 정보 출처: 보라티알 2026 카탈로그', 'Product info: Boratr 2026 catalogue') + '</div></div>';
   pop.querySelector('.box').scrollTop = 0;
   pop.classList.add('open');
@@ -499,6 +504,7 @@ $('grid').addEventListener('click', function (e) {
   var id = b.closest('.card').dataset.id, inCart = cart[id] > 0;
   if (b.dataset.act === 'sticker') { openSticker(byId[id]); return; }
   if (b.dataset.act === 'detail') { openDetail(byId[id]); return; }
+  if (byId[id].soldout) return;
   var st = stepOf(byId[id]), cur = inCart ? cart[id] : (draft[id] || st);
   if (b.dataset.act === 'plus' || b.dataset.act === 'minus') {
     var n = cur + (b.dataset.act === 'plus' ? st : -st);
