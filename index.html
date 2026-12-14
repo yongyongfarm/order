@@ -418,7 +418,7 @@ function cardHtml(p) {
 function stockHtml(p) {
   if (!DATA.stock || !(p.name in DATA.stock.items)) return p.soldout ? '<div><span class="stock out">' + L('품절 · 재고 0', 'Out of stock') + '</span></div>' : '';  // 거래처에게는 품절(재고 0)만 보인다
   var n = DATA.stock.items[p.name];
-  return '<div><span class="stock' + (n <= 0 ? ' out' : n < 20 ? ' low' : '') + '">' + (n <= 0 ? '품절 · 재고 0' : '재고 ' + n.toLocaleString() + (n < 20 ? ' (소량)' : '')) + '</span></div>';
+  return '<div><span class="stock' + (n <= 0 ? (p.exempt ? ' low' : ' out') : n < 20 ? ' low' : '') + '">' + (n <= 0 ? (p.exempt ? '웹발주 0 · 예외로 주문 받음' : '품절 · 재고 0') : '재고 ' + n.toLocaleString() + (n < 20 ? ' (소량)' : '')) + '</span></div>';
 }
 if (DATA.stock) {
   var ob = document.createElement('div'); ob.id = 'owner-bar';
