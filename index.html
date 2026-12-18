@@ -338,6 +338,10 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function 
 function $(id) { return document.getElementById(id); }
 function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 1500); }
 
+TXT.delRuleSame = '· Same-day delivery available (no weekends/holidays)';
+if (DATA.sameDay) {  // 당일 배송 거래처: 마감 안내 대신 당일 가능 안내
+  var dr = document.querySelector('[data-t="delRule"]'); dr.dataset.t = 'delRuleSame'; dr.textContent = '· 당일 배송 가능 (토·일·공휴일 제외)';
+}
 function applyLang() {
   document.documentElement.lang = lang;
   $('client-name').textContent = lang === 'en' ? (DATA.clientEn || DATA.client) : DATA.client;
@@ -429,7 +433,7 @@ function renderGrid() {
   var list = visible();
   var title = state.q ? L('\'' + state.q + '\' 검색결과', 'Results for "' + state.q + '"') : state.cat === '__mine' ? L('자주 주문한 상품', 'Frequently ordered') : state.cat === '__all' ? L('전체 상품', 'All products') : catName(state.cat);
   $('list-title').textContent = title;
-  $('cutoff').hidden = !!state.q || state.cat !== firstTab;  // 첫 화면(자주 주문, 없으면 전체)에만 마감 안내
+  $('cutoff').hidden = !!DATA.sameDay || !!state.q || state.cat !== firstTab;  // 첫 화면(자주 주문, 없으면 전체)에만 마감 안내
   $('list-count').textContent = L(list.length + '개', list.length + (list.length === 1 ? ' item' : ' items'));
   $('grid').innerHTML = list.length ? list.map(cardHtml).join('') : '';
   if (!list.length) $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1">' + L('검색 결과가 없습니다.<br>목록에 없는 품목은 장바구니의 요청사항에 적어주세요.', 'No results.<br>For items not on the list, write them in Requests in your cart.') + '</div>';
@@ -604,7 +608,7 @@ function isDeliveryDay(ymd) {
 }
 function minDeliveryDate() {
   var k = new Date(Date.now() + 9 * 3600000);  // KST를 UTC 필드로 다룸
-  var add = (k.getUTCHours() * 60 + k.getUTCMinutes() < 16 * 60 + 30) ? 1 : 2;
+  var add = DATA.sameDay ? 0 : (k.getUTCHours() * 60 + k.getUTCMinutes() < 16 * 60 + 30) ? 1 : 2;  // 당일 거래처는 오늘부터
   k.setUTCDate(k.getUTCDate() + add);
   while (!isDeliveryDay(k.toISOString().slice(0, 10))) k.setUTCDate(k.getUTCDate() + 1);
   return k.toISOString().slice(0, 10);
