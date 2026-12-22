@@ -332,7 +332,8 @@ function won(n) { return lang === 'en' ? '₩' + Math.round(n).toLocaleString('e
 function priceHtml(n) { return lang === 'en' ? '<small>₩</small>' + Math.round(n).toLocaleString('en-US') : Math.round(n).toLocaleString('ko-KR') + '<small>원</small>'; }
 // 영어 모드에서는 상품마다 build.py가 만든 p.en(i18n_en.json) 값을 쓴다 — 없으면 한글 그대로
 function E(p, k) { return lang === 'en' && p.en && p.en[k]; }
-function pname(p) { return E(p, 'name') || p.name; }
+function noCold(p, s) { return p.detail && /^냉[동장]$/.test(p.detail.note || '') ? s.replace(/^(냉동|냉장|Frozen|Chilled)\s+/, '') : s; }  // 배지로 보여 주니 화면 이름에서만 뺀다(주문·재고는 p.name 그대로)
+function pname(p) { return noCold(p, E(p, 'name') || p.name); }
 function punit(p) { return E(p, 'unit') || p.unit; }
 function ptax(p) { return lang === 'en' ? (p.tax === '과세' ? 'Taxable' : 'Tax-free') : p.tax; }
 function catName(c) { return lang === 'en' && DATA.catsEn && DATA.catsEn[c] || c; }
@@ -497,7 +498,7 @@ function openDetail(p) {
     '<div class="hero">' + pic(p) + '</div><div class="body">' +
     '<div class="brand">' + esc(brandOf(p)) + '</div><h3>' + esc(pname(p)) + coldHtml(p) + '</h3>' +
     (en ? (d.en && d.en !== en.name ? '<div class="en">' + esc(d.en) + '</div>' : '')  // 영어 모드: 원어(이탈리아어 등) 제품명
-        : d.en ? '<div class="en">' + esc(d.title && d.title !== p.name ? d.title + ' · ' : '') + esc(d.en) + '</div>' : '') +
+        : d.en ? '<div class="en">' + esc(d.title && d.title !== p.name ? noCold(p, d.title) + ' · ' : '') + esc(d.en) + '</div>' : '') +
     '<div class="price">' + priceHtml(p.price) + ' <span class="price-sub">/ ' + L('1', '1 ') + esc(punit(p)) + '</span></div>' +
     '<table>' + rows + '</table>' +
     '<p class="desc">' + esc(en ? en.desc || '' : d.desc || '') + '</p>' +
