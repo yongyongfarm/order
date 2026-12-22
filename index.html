@@ -104,6 +104,8 @@
   .flag.mine { background: var(--blue); border-color: var(--blue); color: #fff; }
   /* 사장님 전용 재고 표시(&o=키로 열 때만 DATA.stock이 있음) */
   .stock { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; background: #e8f5e9; color: #2e7d32; }
+  .cold { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 5px; font-size: 11.5px; font-weight: 700; vertical-align: 1px; white-space: nowrap; background: #e3f2fd; color: #1565c0; }
+  .cold.chill { background: #e0f2f1; color: #00796b; }
   .stock.low { background: #fff3e0; color: #e65100; }
   .stock.out { background: #ffebee; color: #c62828; }
   #owner-bar { background: #263238; color: #fff; font-size: 12px; padding: 6px 12px; text-align: center; }
@@ -408,7 +410,7 @@ function cardHtml(p) {
       (p.sticker || p.detail ? '<span class="zoom">' + L('상세 보기', 'Details') + '</span>' : '') + '</div>' +
     '<div class="cbrand">' + (esc(brandOf(p)) || '&nbsp;') + '</div>' +
     '<div class="name">' + esc(pname(p)) + '</div>' +
-    '<div class="spec">' + esc(p.spec || '') + '</div>' +
+    '<div class="spec">' + esc(p.spec || '') + coldHtml(p) + '</div>' +
     '<div class="price">' + priceHtml(p.price) + '</div>' +
     '<div class="price-sub">' + L('1', 'per 1 ') + esc(punit(p)) + ' · ' + ptax(p) + (st > 1 ? ' · <b style="color:var(--blue)">' + L(st + esc(p.unit) + '(1박스) 단위', 'in steps of ' + st) + '</b>' : '') + '</div>' +
     stockHtml(p) +
@@ -418,6 +420,10 @@ function cardHtml(p) {
       '<input data-act="qty" type="number" inputmode="numeric" min="0" step="' + st + '" value="' + qty + '"><button data-act="plus">+</button></div>' +
       '<button class="add' + (inCart ? ' done' : '') + '" data-act="add">' + (inCart ? L('담김 ✓', 'Added ✓') : L('담기', 'Add')) + '</button>' +
     '</div></div>');
+}
+function coldHtml(p) {  // 보관 구분(product_details.json의 note가 냉동/냉장인 상품만)
+  var n = p.detail && p.detail.note;
+  return n === '냉동' ? '<span class="cold">' + L('❄ 냉동', '❄ Frozen') + '</span>' : n === '냉장' ? '<span class="cold chill">' + L('냉장', 'Chilled') + '</span>' : '';
 }
 function stockHtml(p) {
   if (!DATA.stock || !(p.name in DATA.stock.items)) return p.soldout ? '<div><span class="stock out">' + L('품절 · 재고 0', 'Out of stock') + '</span></div>' : '';  // 거래처에게는 품절(재고 0)만 보인다
@@ -489,7 +495,7 @@ function openDetail(p) {
   pop.dataset.id = p.id;
   pop.querySelector('.inner').innerHTML =
     '<div class="hero">' + pic(p) + '</div><div class="body">' +
-    '<div class="brand">' + esc(brandOf(p)) + '</div><h3>' + esc(pname(p)) + '</h3>' +
+    '<div class="brand">' + esc(brandOf(p)) + '</div><h3>' + esc(pname(p)) + coldHtml(p) + '</h3>' +
     (en ? (d.en && d.en !== en.name ? '<div class="en">' + esc(d.en) + '</div>' : '')  // 영어 모드: 원어(이탈리아어 등) 제품명
         : d.en ? '<div class="en">' + esc(d.title && d.title !== p.name ? d.title + ' · ' : '') + esc(d.en) + '</div>' : '') +
     '<div class="price">' + priceHtml(p.price) + ' <span class="price-sub">/ ' + L('1', '1 ') + esc(punit(p)) + '</span></div>' +
