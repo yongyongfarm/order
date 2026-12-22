@@ -423,7 +423,7 @@ function cardHtml(p) {
 }
 function coldHtml(p) {  // 보관 구분(product_details.json의 note가 냉동/냉장인 상품만)
   var n = p.detail && p.detail.note;
-  return n === '냉동' ? '<span class="cold">' + L('❄ 냉동', '❄ Frozen') + '</span>' : n === '냉장' ? '<span class="cold chill">' + L('냉장', 'Chilled') + '</span>' : '';
+  return n === '냉동' ? '<span class="cold">' + L('❄ 냉동', '❄ Frozen') + '</span>' : n === '냉장' ? '<span class="cold chill"><svg viewBox="0 0 12 16" width="9" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" style="vertical-align:-1.5px;margin-right:3px"><rect x="1" y="1" width="10" height="14" rx="2"/><path d="M1 6.2h10M3.6 3.2v1M3.6 8.6v2.4"/></svg>' + L('냉장', 'Chilled') + '</span>' : '';
 }
 function stockHtml(p) {
   if (!DATA.stock || !(p.name in DATA.stock.items)) return p.soldout ? '<div><span class="stock out">' + L('품절 · 재고 0', 'Out of stock') + '</span></div>' : '';  // 거래처에게는 품절(재고 0)만 보인다
