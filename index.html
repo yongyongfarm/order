@@ -112,6 +112,10 @@
   #label-pop .box { background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 460px; }
   #label-pop .ttl { font-weight: 700; font-size: 15px; margin-bottom: 10px; }
   #label-pop img { display: block; width: 100%; aspect-ratio: 5 / 3; border: 1px solid var(--line); border-radius: 6px; }
+  #label-pop .cnt { display: block; margin-top: 12px; font-size: 14px; }
+  #label-pop .copies { width: 64px; height: 34px; margin: 0 4px; border: 1px solid #ccc; border-radius: 6px; text-align: center; font-size: 16px; }
+  #label-pop .msg { margin-top: 8px; font-size: 13px; line-height: 1.45; }
+  #label-pop .row button:disabled { opacity: .5; }
   #label-pop .row { display: flex; gap: 8px; margin-top: 12px; }
   #label-pop .row button { flex: 1; height: 42px; border: 1px solid #ccc; border-radius: 6px; background: #fff; font-size: 14px; font-weight: 700; }
   #label-pop .row button.main { background: var(--blue); border-color: var(--blue); color: #fff; }
@@ -492,28 +496,30 @@ function labelBlob(url) {  // JPG에 600dpi를 적어 포토샵 등에서도 50�
   if (a[6] === 0x4a && a[7] === 0x46) { a[13] = 1; a[14] = a[16] = 600 >> 8; a[15] = a[17] = 600 & 255; }
   return new Blob([a], { type: 'image/jpeg' });
 }
-function printLabel(url) {
-  var f = $('label-frame'); if (f) f.remove();
-  f = document.createElement('iframe'); f.id = 'label-frame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
-  document.body.appendChild(f);
-  var d = f.contentDocument; d.open();
-  d.write('<!DOCTYPE html><title>스티커 50x30mm</title><style>@page{size:50mm 30mm;margin:0}html,body{margin:0;padding:0}img{display:block;width:50mm;height:29.9mm}</style><img>');
-  d.close();
-  var im = d.querySelector('img');
-  im.onload = function () { f.contentWindow.focus(); f.contentWindow.print(); };
-  im.src = url;
+// 크롬 인쇄 창은 가로 라벨을 세로(30×50)로 뒤집어 보내므로 쓰지 않는다 — 이 맥북의 ops 서버가 코러스 프린터로 50×30mm로 바로 보낸다
+function printLabel(pop) {
+  var btn = pop.querySelector('[data-l="print"]'), msg = pop.querySelector('.msg'), n = parseInt(pop.querySelector('.copies').value, 10) || 1;
+  function say(t, bad) { msg.textContent = t; msg.style.color = bad ? '#c62828' : '#2e7d32'; }
+  btn.disabled = true; say('프린터로 보내는 중…');
+  fetch('http://127.0.0.1:8910/api/label/print', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ image: pop.querySelector('img').src, copies: n }) }).then(function (r) {
+    return r.json().then(function (d) { if (r.ok) say('코러스로 ' + n + '장 보냈어요'); else say(d.error || '출력하지 못했어요', true); });
+  }).catch(function () {
+    say('맥북의 ops에 연결하지 못했어요. 맥북 크롬에서 열었는지, ops가 켜져 있는지, 주소창의 로컬 네트워크 권한이 허용인지 확인해 주세요.', true);
+  }).then(function () { btn.disabled = false; });
 }
 function openLabel(p) {
   var pop = $('label-pop');
   if (!pop) {
     pop = document.createElement('div'); pop.id = 'label-pop';
-    pop.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="ttl"></div><img alt="스티커 미리보기"><div class="row">' +
+    pop.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="ttl"></div><img alt="스티커 미리보기">' +
+      '<label class="cnt">매수 <input class="copies" type="number" inputmode="numeric" min="1" max="50" value="1"> 장</label><div class="msg"></div><div class="row">' +
       '<button data-l="close">닫기</button><button data-l="save">JPG 저장</button><button class="main" data-l="print">인쇄</button></div></div>';
     document.body.appendChild(pop);
     pop.addEventListener('click', function (e) {
       var b = e.target.closest('[data-l]'), k = e.target === pop ? 'close' : b && b.dataset.l;
       if (k === 'close') pop.classList.remove('open');
-      else if (k === 'print') printLabel(pop.querySelector('img').src);
+      else if (k === 'print') printLabel(pop);
       else if (k === 'save') {
         var a = document.createElement('a'), u = URL.createObjectURL(labelBlob(pop.querySelector('img').src));
         a.href = u; a.download = '스티커_' + pop.dataset.name.replace(/[\/\\:*?"<>|]/g, '') + '_50x30mm.jpg';
@@ -525,6 +531,7 @@ function openLabel(p) {
   drawLabel(p).then(function (url) {
     pop.dataset.name = DATA.labels[p.id][1] + '_' + DATA.labels[p.id][3];
     pop.querySelector('.ttl').textContent = '매장 스티커 · ' + pname(p) + ' ' + won(p.price);
+    pop.querySelector('.copies').value = 1; pop.querySelector('.msg').textContent = '';
     pop.querySelector('img').src = url; pop.classList.add('open');
   });
 }
