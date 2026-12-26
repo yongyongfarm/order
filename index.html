@@ -106,6 +106,15 @@
   .stock { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; background: #e8f5e9; color: #2e7d32; }
   .cold { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 5px; font-size: 11.5px; font-weight: 700; vertical-align: 1px; white-space: nowrap; background: #e3f2fd; color: #1565c0; }
   .cold.chill { background: #e0f2f1; color: #00796b; }
+  .label-btn { margin: 4px 0 0 4px; padding: 2px 7px; border: 1px solid #b0bec5; border-radius: 6px; background: #fff; color: #37474f; font-size: 12px; font-weight: 700; }
+  #label-pop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; padding: 20px; }
+  #label-pop.open { display: flex; }
+  #label-pop .box { background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 460px; }
+  #label-pop .ttl { font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+  #label-pop img { display: block; width: 100%; aspect-ratio: 5 / 3; border: 1px solid var(--line); border-radius: 6px; }
+  #label-pop .row { display: flex; gap: 8px; margin-top: 12px; }
+  #label-pop .row button { flex: 1; height: 42px; border: 1px solid #ccc; border-radius: 6px; background: #fff; font-size: 14px; font-weight: 700; }
+  #label-pop .row button.main { background: var(--blue); border-color: var(--blue); color: #fff; }
   .stock.low { background: #fff3e0; color: #e65100; }
   .stock.out { background: #ffebee; color: #c62828; }
   #owner-bar { background: #263238; color: #fff; font-size: 12px; padding: 6px 12px; text-align: center; }
@@ -414,7 +423,7 @@ function cardHtml(p) {
     '<div class="spec">' + esc(p.spec || '') + coldHtml(p) + '</div>' +
     '<div class="price">' + priceHtml(p.price) + '</div>' +
     '<div class="price-sub">' + L('1', 'per 1 ') + esc(punit(p)) + ' · ' + ptax(p) + (st > 1 ? ' · <b style="color:var(--blue)">' + L(st + esc(p.unit) + '(1박스) 단위', 'in steps of ' + st) + '</b>' : '') + '</div>' +
-    stockHtml(p) +
+    stockHtml(p).replace(/<\/div>$/, '') + labelBtn(p) +
     (p.soldout ? '<div class="buy"><button class="add soldout" disabled>' + L('품절 · 주문 불가', 'Sold out') + '</button></div></div>' :
     '<div class="buy">' +
       '<div class="stepper"><button data-act="minus" ' + (qty <= (inCart ? 0 : st) ? 'disabled' : '') + '>−</button>' +
@@ -435,6 +444,89 @@ if (DATA.stock) {
   var ob = document.createElement('div'); ob.id = 'owner-bar';
   ob.textContent = '🔒 사장님 보기 — 웹발주 가용재고' + (DATA.stock.date ? ' (' + DATA.stock.date + ' 조회)' : '') + ' · 거래처 화면에는 안 보여요';
   document.body.insertBefore(ob, document.body.firstChild);
+}
+// 사장님 전용 매장 표찰(50×30mm) — DATA.labels는 사장님 링크로 열 때만 실린다. 배치는 saem-shelf-sticker gen_sticker.py와 같다(300dpi 기준 px를 2배로 그림)
+function labelBtn(p) {
+  var s = stockHtml(p), b = DATA.labels && DATA.labels[p.id] ? '<button class="label-btn" data-act="label">🏷 스티커</button>' : '';
+  return s ? b + '</div>' : b ? '<div>' + b + '</div>' : '';
+}
+function labelFonts() {
+  if (!$('label-fonts')) {
+    var l = document.createElement('link'); l.id = 'label-fonts'; l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Nanum+Pen+Script&display=swap';
+    labelFonts.p = new Promise(function (ok) { l.onload = l.onerror = ok; setTimeout(ok, 4000); });
+    document.head.appendChild(l);
+  }
+  return labelFonts.p;
+}
+function drawLabel(p) {
+  var t = DATA.labels[p.id], KR = '"NanumBarunGothic","Nanum Gothic",sans-serif', EN = 'Arial,sans-serif', PEN = '"Nanum Pen Script",cursive';
+  var price = (p.price / 1000).toFixed(3).replace(/0{1,2}$/, '');  // 6,100원 → 6.1, 7,150원 → 7.15
+  return labelFonts().then(function () {
+    return Promise.all([document.fonts.load('42px "Nanum Pen Script"', price), document.fonts.load('25px "Nanum Gothic"', t[4].join('')),
+                        document.fonts.load('700 42px "Nanum Gothic"', t[1])]).catch(function () {});
+  }).then(function () {
+    var c = document.createElement('canvas'); c.width = 1181; c.height = 709;
+    var g = c.getContext('2d'), W = 1181 / 2, H = 709 / 2, X = 32;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.scale(2, 2);
+    function put(s, x, y, font, max) { g.font = font; g.fillText(s, x, y + g.measureText(s).fontBoundingBoxAscent, max); return g.measureText(s).width; }
+    g.fillStyle = g.strokeStyle = '#141416';
+    put(t[0], X, 24, '25px ' + EN, W - X * 2);
+    var w = put(t[1], X, 68, '700 42px ' + KR, W - X * 2);
+    g.font = '24px ' + EN;
+    if (t[2] && X + w + 22 + g.measureText(t[2]).width <= W - X) put(t[2], X + w + 22, 82, '24px ' + EN);
+    t[4].forEach(function (s, i) {
+      put(s, X, 142 + i * 34, '25px ' + KR, W - X * 2);
+      g.lineWidth = 0.8; g.strokeText(s, X, 142 + i * 34 + g.measureText(s).fontBoundingBoxAscent, W - X * 2);  // 라벨 프린터에서 작은 글씨가 흐려지지 않게
+    });
+    put(t[3], X + 8, H - 48, '25px ' + EN);
+    g.font = '68px ' + PEN; g.fillStyle = '#323236';
+    var m = g.measureText(price);
+    g.fillText(price, W - X - 16 - m.actualBoundingBoxRight, H - 18 - m.actualBoundingBoxDescent);
+    return c.toDataURL('image/jpeg', 0.95);
+  });
+}
+function labelBlob(url) {  // JPG에 600dpi를 적어 포토샵 등에서도 50×30mm로 열리게 한다
+  var s = atob(url.split(',')[1]), a = new Uint8Array(s.length);
+  for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+  if (a[6] === 0x4a && a[7] === 0x46) { a[13] = 1; a[14] = a[16] = 600 >> 8; a[15] = a[17] = 600 & 255; }
+  return new Blob([a], { type: 'image/jpeg' });
+}
+function printLabel(url) {
+  var f = $('label-frame'); if (f) f.remove();
+  f = document.createElement('iframe'); f.id = 'label-frame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  var d = f.contentDocument; d.open();
+  d.write('<!DOCTYPE html><title>스티커 50x30mm</title><style>@page{size:50mm 30mm;margin:0}html,body{margin:0;padding:0}img{display:block;width:50mm;height:29.9mm}</style><img>');
+  d.close();
+  var im = d.querySelector('img');
+  im.onload = function () { f.contentWindow.focus(); f.contentWindow.print(); };
+  im.src = url;
+}
+function openLabel(p) {
+  var pop = $('label-pop');
+  if (!pop) {
+    pop = document.createElement('div'); pop.id = 'label-pop';
+    pop.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="ttl"></div><img alt="스티커 미리보기"><div class="row">' +
+      '<button data-l="close">닫기</button><button data-l="save">JPG 저장</button><button class="main" data-l="print">인쇄</button></div></div>';
+    document.body.appendChild(pop);
+    pop.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-l]'), k = e.target === pop ? 'close' : b && b.dataset.l;
+      if (k === 'close') pop.classList.remove('open');
+      else if (k === 'print') printLabel(pop.querySelector('img').src);
+      else if (k === 'save') {
+        var a = document.createElement('a'), u = URL.createObjectURL(labelBlob(pop.querySelector('img').src));
+        a.href = u; a.download = '스티커_' + pop.dataset.name.replace(/[\/\\:*?"<>|]/g, '') + '_50x30mm.jpg';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
+      }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pop.classList.remove('open'); });
+  }
+  drawLabel(p).then(function (url) {
+    pop.dataset.name = DATA.labels[p.id][1] + '_' + DATA.labels[p.id][3];
+    pop.querySelector('.ttl').textContent = '매장 스티커 · ' + pname(p) + ' ' + won(p.price);
+    pop.querySelector('img').src = url; pop.classList.add('open');
+  });
 }
 function renderGrid() {
   var list = visible();
@@ -515,6 +607,7 @@ $('grid').addEventListener('click', function (e) {
   var id = b.closest('.card').dataset.id, inCart = cart[id] > 0;
   if (b.dataset.act === 'sticker') { openSticker(byId[id]); return; }
   if (b.dataset.act === 'detail') { openDetail(byId[id]); return; }
+  if (b.dataset.act === 'label') { openLabel(byId[id]); return; }
   if (byId[id].soldout) return;
   var st = stepOf(byId[id]), cur = inCart ? cart[id] : (draft[id] || st);
   if (b.dataset.act === 'plus' || b.dataset.act === 'minus') {
