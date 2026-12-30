@@ -354,9 +354,9 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function 
 function $(id) { return document.getElementById(id); }
 function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 1500); }
 
-TXT.delRuleSame = '· Same-day delivery available (no weekends/holidays)';
+TXT.delRuleSame = DATA.anyDay ? '· Any day, including today' : '· Same-day delivery available (no weekends/holidays)';
 if (DATA.sameDay) {  // 당일 배송 거래처: 마감 안내 대신 당일 가능 안내
-  var dr = document.querySelector('[data-t="delRule"]'); dr.dataset.t = 'delRuleSame'; dr.textContent = '· 당일 배송 가능 (토·일·공휴일 제외)';
+  var dr = document.querySelector('[data-t="delRule"]'); dr.dataset.t = 'delRuleSame'; dr.textContent = DATA.anyDay ? '· 당일·주말·공휴일 모두 가능' : '· 당일 배송 가능 (토·일·공휴일 제외)';
 }
 function applyLang() {
   document.documentElement.lang = lang;
@@ -710,6 +710,7 @@ $('h-prev').onclick = function () { shiftMonth(-1); }; $('h-next').onclick = fun
 
 /* 배송일: 한국시간 오후 4시 30분까지 주문 → 다음날, 이후 → 모레부터. 토·일요일·공휴일(DATA.holidays)은 고를 수 없다 */
 function isDeliveryDay(ymd) {
+  if (DATA.anyDay) return true;  // 요일 제한 없는 거래처
   var w = new Date(ymd + 'T00:00:00Z').getUTCDay();
   return w !== 0 && w !== 6 && (DATA.holidays || []).indexOf(ymd) < 0;
 }
