@@ -47,7 +47,7 @@ dialog h2{margin:0 0 6px}pre{font:inherit;font-size:14.5px;white-space:pre-wrap;
 <h2>수령 방법</h2>
 <div class="box"><div class="opts" id="way"><button type="button" data-v="픽업" aria-pressed="false">매장픽업</button><button type="button" data-v="택배" aria-pressed="false">택배</button><button type="button" data-v="기타" aria-pressed="false">기타</button></div>
 <div class="sub" id="s-pick" hidden><label for="pdate">픽업 예정일</label><input type="date" id="pdate"><p class="hint" style="margin-top:6px">카페샘 · 서울 서대문구 홍제천로 86-1, 1층</p></div>
-<div class="sub opts" id="s-etc" hidden><button type="button" data-v="하심재" aria-pressed="false">하심재</button><button type="button" data-v="하의재" aria-pressed="false">하의재</button></div>
+<div class="sub opts" id="s-etc" hidden><button type="button" data-v="하심재" aria-pressed="false">하심재</button><button type="button" data-v="하의재" aria-pressed="false">하의재</button><button type="button" data-v="하담재" aria-pressed="false">하담재</button></div>
 <p class="sub hint" id="s-ship" hidden>배송비는 배송지 한 곳당 4,000원이며 합계에 더해집니다. 여러 분께 보내실 때는 받는 분을 추가해 주세요.</p></div>
 <div id="ship" hidden><div id="rcv"></div><button type="button" class="add" id="add">받는 분 추가</button></div>
 <h2>요청사항</h2><div class="box"><label for="note">전하실 말씀 (선택)</label><textarea id="note"></textarea></div>
@@ -100,7 +100,7 @@ function check(){
   if(!okTel(v('phone')))return['주문하시는 분 연락처를 확인해 주세요.','phone'];
   if(!way)return['수령 방법을 선택해 주세요.','way'];
   if(way=='픽업'){var d=$('pdate').value;if(!d)return['픽업 예정일을 선택해 주세요.','pdate'];if(d<$('pdate').min||d>LAST)return['픽업 예정일은 오늘부터 2월 6일 사이로 선택해 주세요.','pdate']}
-  if(way=='기타'&&!etc)return['하심재와 하의재 중 하나를 선택해 주세요.','s-etc'];
+  if(way=='기타'&&!etc)return['하심재, 하의재, 하담재 중 하나를 선택해 주세요.','s-etc'];
   if(way=='택배'){for(var i=0;i<R.length;i++){var r=R[i],t='받는 분 '+(i+1)+' ';
       if(!v('rn'+r.id))return[t+'성함을 입력해 주세요.','rn'+r.id];if(!okTel(v('rp'+r.id)))return[t+'연락처를 확인해 주세요.','rp'+r.id];if(!v('ra'+r.id))return[t+'주소를 입력해 주세요.','ra'+r.id];
       if(R.length>1&&!P.some(function(p,k){return qty[k]&&r.q[k]}))return[t+'수량을 입력해 주세요.','rn'+r.id]}
